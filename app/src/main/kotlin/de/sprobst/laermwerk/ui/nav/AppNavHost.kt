@@ -29,6 +29,8 @@ import de.sprobst.laermwerk.ui.calibration.CalibrationResultViewModel
 import de.sprobst.laermwerk.ui.calibration.CalibrationScreen
 import de.sprobst.laermwerk.ui.calibration.CalibrationViewModel
 import de.sprobst.laermwerk.ui.calibration.CalibrationModel
+import de.sprobst.laermwerk.ui.compare.CompareScreen
+import de.sprobst.laermwerk.ui.compare.CompareViewModel
 import de.sprobst.laermwerk.ui.diagnostics.DiagnosticsScreen
 import de.sprobst.laermwerk.ui.home.HomeScreen
 import de.sprobst.laermwerk.ui.help.HelpScreen
@@ -80,7 +82,7 @@ fun AppNavHost(
         composable<MeasureSetupRoute> {
             val viewModel: MeasureSetupViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer { MeasureSetupViewModel(container.placeRepository) }
+                    initializer { MeasureSetupViewModel(container.placeRepository, container.haStateSource) }
                 },
             )
             // Request waiting for permissions (JSON so it survives rotation and process death).
@@ -166,7 +168,12 @@ fun AppNavHost(
             )
         }
         composable<CompareRoute> {
-            PlaceholderScreen(stringResource(R.string.nav_compare)) { navController.popBackStack() }
+            val viewModel: CompareViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { CompareViewModel(container.measurementRepository, container.placeRepository) }
+                },
+            )
+            CompareScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable<LoudMarkRoute> {
             val viewModel: LoudMarkViewModel = viewModel(

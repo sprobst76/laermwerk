@@ -25,7 +25,9 @@
     <string name="setup_place">Ort</string>
     <string name="setup_level">Stufe</string>
     <string name="setup_level_ha">Wie in HA</string>
-    <string name="setup_level_ha_hint">Noch nicht verfügbar, folgt mit der Home-Assistant-Anbindung.</string>
+    <string name="setup_level_ha_hint">„Wie in HA“ nicht verfügbar: Home Assistant ist nicht eingerichtet oder nicht erreichbar. Die Stufe kann von Hand gewählt werden.</string>
+    <string name="setup_level_ha_loading">Lese Stufe aus Home Assistant …</string>
+    <string name="setup_level_ha_current">Wie in HA: %1$s</string>
     <string name="setup_duration">Dauer: %1$s</string>
     <string name="setup_countdown">Vor dem Start läuft ein Countdown von %1$d Sekunden.</string>
     <string name="setup_start">Messung starten</string>
@@ -150,6 +152,31 @@
     <string name="result_discard">Verwerfen</string>
     <string name="result_delete">Löschen</string>
     <string name="result_repeat">Wiederholen</string>
+    <string name="compare_empty">Noch keine gespeicherten Messungen zum Vergleichen.</string>
+    <string name="compare_filter_all">Alle Stufen</string>
+    <string name="compare_level_title">Stufe %1$s: Orte im Vergleich</string>
+    <string name="compare_chart_description">Balkendiagramm der mittleren Pegel je Ort und Stufe</string>
+    <string name="compare_row_title">%1$s, %2$s</string>
+    <string name="compare_mean">Mittel: %1$s dB(A)</string>
+    <string name="compare_mean_upper">Mittel: ≤ %1$s dB(A)</string>
+    <string name="compare_spread">s = %1$s dB, n = %2$d</string>
+    <string name="compare_few_repetitions">n&lt;3: zu wenige Wiederholungen</string>
+    <string name="compare_relative">Werte in dB(A) relativ, nicht kalibriert</string>
+    <string name="compare_no_background">Kein „Aus“ am selben Ort: Differenz nicht berechenbar</string>
+    <string name="compare_background_stale">Hintergrund veraltet (älter als 60 Minuten)</string>
+    <string name="compare_background_row">Hintergrund „Aus“: %1$s dB(A), n = %2$d</string>
+    <string name="compare_delta">Differenz zu „Aus“: %1$s dB</string>
+    <string name="compare_delta_at_most">Differenz zu „Aus“: höchstens %1$s dB (an der Messgrenze)</string>
+    <string name="compare_delta_at_least">Differenz zu „Aus“: mindestens %1$s dB (Hintergrund an der Messgrenze)</string>
+    <string name="compare_device_not_determinable">Gerätanteil nicht bestimmbar (≤ %1$s dB(A))</string>
+    <string name="compare_device_corrected">Gerätanteil: %1$s dB(A)</string>
+    <string name="compare_device_negligible">Gerätanteil ≈ Gesamtpegel (%1$s dB(A))</string>
+    <string name="compare_audibility_none">nicht wahrnehmbar</string>
+    <string name="compare_audibility_perceptible">wahrnehmbar</string>
+    <string name="compare_audibility_clearly">deutlich</string>
+    <string name="compare_audibility_dominant">dominant</string>
+    <string name="compare_robust">belastbar</string>
+    <string name="compare_not_robust">innerhalb der Streuung</string>
 
     <string name="home_calibration">Kalibrierung</string>
     <string name="cal_intro">Ruhemessung und Kalibrierung gelten nur für die jeweilige Kombination aus Mikrofonquelle, Abtastrate und Format.</string>
