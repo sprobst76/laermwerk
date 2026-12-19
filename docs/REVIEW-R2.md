@@ -127,7 +127,7 @@ Legende: **erfüllt** / **teilweise** / **fehlt**. "R2-Fix" = in diesem Review b
 
 | # | Befund | Status |
 |---|---|---|
-| M1 | Verwaiste Entwürfe: Stirbt der Prozess nach `Finished`, bevor auf das Ergebnis navigiert wurde (z. B. Bildschirm gesperrt am Messende, FGS schon beendet), zeigt der Mess-Screen nach Neustart "Messung wird gestartet …" und der DRAFT ist nirgends sichtbar (Home filtert SAVED). Ruhe-/Kalibrier-Entwürfe sind zudem nicht von normalen unterscheidbar (kein `purpose` im Datenmodell) | **offen** – Designfrage. Empfehlung: `purpose` in `Measurement` (Migration v2) und Home-Hinweis "Unbestätigte Messung vom …" für den neuesten DRAFT |
+| M1 | Verwaiste Entwürfe: Stirbt der Prozess nach `Finished`, bevor auf das Ergebnis navigiert wurde (z. B. Bildschirm gesperrt am Messende, FGS schon beendet), zeigt der Mess-Screen nach Neustart "Messung wird gestartet …" und der DRAFT ist nirgends sichtbar (Home filtert SAVED). Ruhe-/Kalibrier-Entwürfe sind zudem nicht von normalen unterscheidbar (kein `purpose` im Datenmodell) | **behoben** (`e83830f` purpose + Migration v2, `72038b4` Home-Hinweis und Entwurfsliste) |
 | M2 | Doppeltipp auf "Speichern" konnte `markSaved` zweimal aufrufen (Crash) bzw. zweimal zurücknavigieren | **behoben** (`5ad0f0c`) |
 | M3 | "Zu laut"-Markierung ging verloren, wenn man den Screen während des HA-Lesens verließ | **behoben** (`20a03fb`) |
 | M4 | Diagnose-Intent (`screen=diagnostics`, `diag_autostart`) auch im Release: jede App konnte über die exportierte Launcher-Activity eine Mikrofon-Aufnahme starten | **behoben** (`835e5be`, nur noch bei `FLAG_DEBUGGABLE`) |
@@ -146,9 +146,9 @@ Legende: **erfüllt** / **teilweise** / **fehlt**. "R2-Fix" = in diesem Review b
 | L5 | HA-Wert "NaN"/"Infinity" für rel. Lüftung → ungültiges Webhook-JSON | **behoben** (`4e5d824`) |
 | L6 | Temperatur-Entities werden nicht gespeichert | offen |
 | L7 | Vergleich mittelt kalibrierte und unkalibrierte bzw. verschiedene Formate/Quellen in einer Gruppe | offen (Empfehlung: Gruppen nach Kalibrier-Status trennen oder Hinweis) |
-| L8 | Wiederholen nutzt Default-Countdown (10 s) statt Einstellung | offen |
+| L8 | Wiederholen nutzt Default-Countdown (10 s) statt Einstellung | **behoben** (`7235e09`) |
 | L9 | Viele deutsche UI-Texte hart im Kotlin-Code statt `strings.xml` (Settings, PermissionGate, Notification, Diagnose) | offen (Konsistenz; Umlaute korrekt) |
-| L10 | Ergebnis zeigt HA-Stufe/Status als Enum-Namen ("NORMAL", "DISABLED") | offen |
+| L10 | Ergebnis zeigt HA-Stufe/Status als Enum-Namen ("NORMAL", "DISABLED") | **behoben** (`56b1945`) |
 | L11 | Einstellungen speichern `http://` zu öffentlichem Host ohne Warnung; Ablehnung erst beim Zugriff (INVALID_URL) | offen |
 | L12 | POST_NOTIFICATIONS (API ≥ 33) blockiert den Messstart; nach Erteilen in den App-Einstellungen kein Neu-Check beim Zurückkehren | offen (Defy API 30 nicht betroffen) |
 | L13 | Webhook prüft ACCESS_LOCAL_NETWORK nicht (API 37: Timeout statt klarer Meldung) | offen |
