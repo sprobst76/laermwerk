@@ -309,4 +309,8 @@
     <string name="notif_finishing">Auswertung …</string>
     <string name="notif_done">Messung beendet</string>
     <string name="notif_abort">Abbrechen</string>
+    <!-- One-tap "Zu laut" (R2 L1) -->
+    <string name="loud_quick_saved">Als zu laut markiert. Details unter „Markierungen“ ergänzen.</string>
+    <string name="home_loud_list">Markierungen</string>
+    <string name="loud_edit_hint">Eintrag antippen, um Ort, Bewertung oder Notiz zu ergänzen.</string>
 </resources>

@@ -45,6 +45,9 @@ interface LoudMarkDao {
     @Delete
     suspend fun delete(mark: LoudMark)
 
+    @androidx.room.Update
+    suspend fun update(mark: LoudMark)
+
     @Query("SELECT * FROM loud_mark ORDER BY at DESC")
     fun observeAll(): Flow<List<LoudMark>>
 }

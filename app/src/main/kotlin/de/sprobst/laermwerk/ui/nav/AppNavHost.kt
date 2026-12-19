@@ -82,10 +82,27 @@ fun AppNavHost(
                     }
                 },
             )
+            val loudMarkViewModel: LoudMarkViewModel = viewModel(
+                key = "home-loud-mark",
+                factory = viewModelFactory {
+                    initializer {
+                        LoudMarkViewModel(
+                            container.loudMarkRepository,
+                            container.placeRepository,
+                            ha = container.haStateSource,
+                            webhook = container.webhookPusher?.let { p -> { payload -> p.push(payload) } },
+                        )
+                    }
+                },
+            )
             HomeScreen(
                 viewModel = viewModel,
                 onMeasure = { navController.navigate(MeasureSetupRoute) },
-                onLoudMark = { navController.navigate(LoudMarkRoute) },
+                onLoudMark = {
+                    loudMarkViewModel.quickSave()
+                    android.widget.Toast.makeText(context, R.string.loud_quick_saved, android.widget.Toast.LENGTH_SHORT).show()
+                },
+                onLoudMarkList = { navController.navigate(LoudMarkRoute) },
                 onCompare = { navController.navigate(CompareRoute) },
                 onOpenResult = { id -> navController.navigate(ResultRoute(id)) },
                 onSettings = { navController.navigate(SettingsRoute) },

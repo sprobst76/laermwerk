@@ -43,6 +43,12 @@ class LoudMarkRepository(db: LaermwerkDatabase) {
     }
 
     suspend fun delete(mark: LoudMark) = dao.delete(mark)
+
+    /** Adds details to an existing mark (place, rating, note); the timestamp stays. */
+    suspend fun update(mark: LoudMark) {
+        require(mark.rating == null || mark.rating in 1..5) { "rating must be 1..5" }
+        dao.update(mark)
+    }
 }
 
 class PlaceRepository(db: LaermwerkDatabase) {

@@ -38,6 +38,7 @@ private val DATE_FORMAT: DateTimeFormatter =
 fun HomeScreen(
     viewModel: HomeViewModel,
     onMeasure: () -> Unit,
+    /** One tap: stores a "too loud" mark right away (details can be added later in the list). */
     onLoudMark: () -> Unit,
     onCompare: () -> Unit,
     onOpenResult: (Long) -> Unit,
@@ -50,6 +51,8 @@ fun HomeScreen(
     onSaveDownloads: () -> Unit = {},
     /** Opens the list of unconfirmed measurements. */
     onDrafts: () -> Unit = {},
+    /** Opens the list of "too loud" marks, where details can be added afterwards. */
+    onLoudMarkList: () -> Unit = {},
 ) {
     val recent by viewModel.recent.collectAsState()
     val draftCount by viewModel.draftCount.collectAsState()
@@ -84,6 +87,7 @@ fun HomeScreen(
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = onSettings) { Text(stringResource(R.string.nav_settings)) }
+                TextButton(onClick = onLoudMarkList) { Text(stringResource(R.string.home_loud_list)) }
                 TextButton(onClick = onCalibration) { Text(stringResource(R.string.home_calibration)) }
                 TextButton(onClick = onHelp) { Text(stringResource(R.string.nav_help)) }
                 TextButton(onClick = onExport) { Text(stringResource(R.string.home_export)) }

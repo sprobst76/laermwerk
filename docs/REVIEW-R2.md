@@ -139,7 +139,7 @@ Legende: **erfüllt** / **teilweise** / **fehlt**. "R2-Fix" = in diesem Review b
 
 | # | Befund | Status |
 |---|---|---|
-| L1 | "Zu laut" ist kein One-Tap (Spec 3.2); Zeitstempel erst beim Speichern | offen (Design; Empfehlung: Home-Button speichert sofort, Details nachträglich) |
+| L1 | "Zu laut" ist kein One-Tap (Spec 3.2); Zeitstempel erst beim Speichern | behoben: Home-Button speichert sofort (Toast), Details nachträglich über Antippen in der Markierungsliste (Ort, Bewertung, Notiz) |
 | L2 | UrlGuard: `http://010.1.1.1` galt als privat 10/8, inet_aton liest 010 aber oktal (= 8.1.1.1, öffentlich) | **behoben** (`65230ac`, Bypass-Tabelle) |
 | L3 | Launcher-Label "Laermwerk" (ASCII-Ersatz) | **behoben** (`908c803`) |
 | L4 | Home-Liste zeigte rohe dBFS statt kalibriert/relativ | **behoben** (`a7cc38a`) |

@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 data class LoudMarkItem(
     val id: Long,
     val at: Long,
+    val placeId: Long?,
     val placeName: String?,
     val rating: Int?,
     val note: String?,
@@ -62,12 +63,27 @@ class LoudMarkViewModel(
             LoudMarkItem(
                 id = mark.id,
                 at = mark.at,
+                placeId = mark.placeId,
                 placeName = mark.placeId?.let { names[it] },
                 rating = mark.rating,
                 note = mark.note,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** One-tap mark: only the current time (and HA state); details can be added later via [update]. */
+    fun quickSave() = save(placeId = null, rating = null, note = null)
+
+    /** Adds or changes place, rating and note of an existing mark. Time and HA state stay. */
+    fun update(id: Long, placeId: Long?, rating: Int?, note: String?) {
+        require(rating == null || rating in RATING_RANGE) { "rating must be 1..5" }
+        viewModelScope.launch(NonCancellable) {
+            val mark = marks.observeAll().first().firstOrNull { it.id == id } ?: return@launch
+            marks.update(
+                mark.copy(placeId = placeId, rating = rating, note = note?.trim()?.takeIf { it.isNotEmpty() }),
+            )
+        }
+    }
 
     /** Stores a mark with the current time. Blank notes are stored as null. */
     fun save(placeId: Long?, rating: Int?, note: String?) {

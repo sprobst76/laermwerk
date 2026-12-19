@@ -1,5 +1,6 @@
 package de.sprobst.laermwerk.ui.loudmark
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,6 +59,7 @@ fun LoudMarkScreen(
     val places by viewModel.places.collectAsState()
     val webhookResult by viewModel.webhookResult.collectAsState()
     var dialogOpen by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<LoudMarkItem?>(null) }
 
     AppScaffold(title = stringResource(R.string.nav_loud_mark), onBack = onBack) { padding ->
         Column(
@@ -69,17 +71,34 @@ fun LoudMarkScreen(
             }
             webhookResult?.let { Text(stringResource(HaTexts.webhookResult(it)), style = MaterialTheme.typography.bodyMedium) }
             Text(stringResource(R.string.loud_list_title), style = MaterialTheme.typography.titleMedium)
+            if (items.isNotEmpty()) {
+                Text(stringResource(R.string.loud_edit_hint), style = MaterialTheme.typography.bodySmall)
+            }
             if (items.isEmpty()) {
                 Text(stringResource(R.string.loud_empty), style = MaterialTheme.typography.bodyMedium)
             } else {
                 LazyColumn {
                     items(items, key = { it.id }) { item ->
-                        LoudMarkRow(item)
+                        LoudMarkRow(item, onClick = { editing = item })
                         HorizontalDivider()
                     }
                 }
             }
         }
+    }
+
+    editing?.let { item ->
+        LoudMarkDialog(
+            places = places,
+            initialPlaceId = item.placeId,
+            initialRating = item.rating,
+            initialNote = item.note.orEmpty(),
+            onDismiss = { editing = null },
+            onSave = { placeId, rating, note ->
+                viewModel.update(item.id, placeId, rating, note)
+                editing = null
+            },
+        )
     }
 
     if (dialogOpen) {
@@ -95,8 +114,8 @@ fun LoudMarkScreen(
 }
 
 @Composable
-private fun LoudMarkRow(item: LoudMarkItem) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+private fun LoudMarkRow(item: LoudMarkItem, onClick: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp)) {
         val time = DATE_FORMAT.format(Instant.ofEpochMilli(item.at).atZone(ZoneId.systemDefault()))
         Text(
             stringResource(
@@ -122,10 +141,13 @@ private fun LoudMarkDialog(
     places: List<Place>,
     onDismiss: () -> Unit,
     onSave: (placeId: Long?, rating: Int?, note: String?) -> Unit,
+    initialPlaceId: Long? = null,
+    initialRating: Int? = null,
+    initialNote: String = "",
 ) {
-    var placeId by remember { mutableStateOf<Long?>(null) }
-    var rating by remember { mutableStateOf<Int?>(null) }
-    var note by remember { mutableStateOf("") }
+    var placeId by remember { mutableStateOf(initialPlaceId) }
+    var rating by remember { mutableStateOf(initialRating) }
+    var note by remember { mutableStateOf(initialNote) }
 
     // Edge-to-edge dialog window + imePadding: the surface shrinks above the keyboard, the form
     // scrolls and the buttons stay reachable (F3).

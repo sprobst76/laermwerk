@@ -32,5 +32,5 @@ Repo/CI/Release: https://github.com/sprobst76/laermwerk (öffentlich). `ci.yml` 
 Offen:
 - T11 (nur VOICE_RECOGNITION gemessen; Rauschunterdrückung im HAL ungeprüft, siehe `docs/device-defy.md`) und T25 (End-to-End auf dem Defy mit Screenshots): brauchen ein entsperrtes Defy (`svc power stayon true`) und eine konstante Schallquelle (der PC hat keine Soundkarte). Wachwerk (Kindersicherung) hat Laermwerk freigegeben.
 - T24 (HA-Seite: Entity-IDs lesend ermitteln, Automation-Entwurf): nur nach ausdrücklicher Freigabe von Stefan; in HA wird nichts angelegt.
-- R2-Restpunkte (Low; L7, L9 behoben): L1 (Zu-laut kein One-Tap), L6 (Temperatur-Entities). IME-Verhalten des Zu-laut-Dialogs (F3) nur am Gerät prüfbar (Robolectric kann keine Tastatur).
+- R2-Restpunkte (Low; L1, L7, L9 behoben): L6 (Temperatur-Entities). IME-Verhalten des Zu-laut-Dialogs (F3) nur am Gerät prüfbar (Robolectric kann keine Tastatur).
 - Nur Stefan: Nacht-Ruhemessung je Raum, HA-Token anlegen, Kalibrierung gegen Referenz, Abnahme (Handy ans Gerät, eine Messung pro Stufe).

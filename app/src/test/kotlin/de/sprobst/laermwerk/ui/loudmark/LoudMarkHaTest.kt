@@ -108,4 +108,24 @@ class LoudMarkHaTest {
         pumpUntil { false }
         assertTrue(vm.webhookResult.value == null)
     }
+
+    @Test
+    fun `quick save stores only the time and details can be added afterwards`() {
+        val vm = LoudMarkViewModel(marks, PlaceRepository(db), now = { 3_000L })
+        vm.quickSave()
+        val quick = awaitMarks().single()
+        assertEquals(3_000L, quick.at)
+        assertNull(quick.placeId)
+        assertNull(quick.rating)
+        assertNull(quick.note)
+
+        vm.update(quick.id, placeId = null, rating = 4, note = "  Ventil laut  ")
+        pumpUntil { runBlocking { marks.observeAll().first() }.single().rating == 4 }
+        val updated = runBlocking { marks.observeAll().first() }.single()
+        assertEquals(quick.id, updated.id)
+        assertEquals(3_000L, updated.at) // timestamp is kept
+        assertEquals(4, updated.rating)
+        assertEquals("Ventil laut", updated.note)
+        assertEquals(quick.haStatus, updated.haStatus)
+    }
 }
