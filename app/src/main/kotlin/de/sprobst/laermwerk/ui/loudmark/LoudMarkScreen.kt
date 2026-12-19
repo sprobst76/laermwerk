@@ -11,7 +11,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -110,6 +117,7 @@ private fun LoudMarkRow(item: LoudMarkItem) {
 }
 
 /** Optional place, rating and note. Nothing is required; the timestamp is set on save. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LoudMarkDialog(
     places: List<Place>,
@@ -120,60 +128,73 @@ private fun LoudMarkDialog(
     var rating by remember { mutableStateOf<Int?>(null) }
     var note by remember { mutableStateOf("") }
 
-    AlertDialog(
+    // Edge-to-edge dialog window + imePadding: the surface shrinks above the keyboard, the form
+    // scrolls and the buttons stay reachable (F3).
+    BasicAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.loud_add)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+        properties = DialogProperties(decorFitsSystemWindows = false),
+    ) {
+        Box(modifier = Modifier.fillMaxSize().imePadding().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.Center) {
+            Surface(
+                shape = AlertDialogDefaults.shape,
+                color = AlertDialogDefaults.containerColor,
+                tonalElevation = AlertDialogDefaults.TonalElevation,
             ) {
-                Text(stringResource(R.string.loud_place), style = MaterialTheme.typography.titleSmall)
-                ChoiceRow(
-                    label = stringResource(R.string.loud_place_none),
-                    selected = placeId == null,
-                    onSelect = { placeId = null },
-                )
-                places.forEach { place ->
-                    ChoiceRow(
-                        label = place.name,
-                        selected = placeId == place.id,
-                        onSelect = { placeId = place.id },
-                    )
-                }
+                Column(modifier = Modifier.padding(24.dp)) {
+                    Text(stringResource(R.string.loud_add), style = MaterialTheme.typography.headlineSmall)
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false).padding(top = 16.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(stringResource(R.string.loud_place), style = MaterialTheme.typography.titleSmall)
+                        ChoiceRow(
+                            label = stringResource(R.string.loud_place_none),
+                            selected = placeId == null,
+                            onSelect = { placeId = null },
+                        )
+                        places.forEach { place ->
+                            ChoiceRow(
+                                label = place.name,
+                                selected = placeId == place.id,
+                                onSelect = { placeId = place.id },
+                            )
+                        }
 
-                Text(stringResource(R.string.loud_rating), style = MaterialTheme.typography.titleSmall)
-                ChoiceRow(
-                    label = stringResource(R.string.loud_rating_none),
-                    selected = rating == null,
-                    onSelect = { rating = null },
-                )
-                LoudMarkViewModel.RATING_RANGE.forEach { value ->
-                    ChoiceRow(
-                        label = value.toString(),
-                        selected = rating == value,
-                        onSelect = { rating = value },
-                    )
-                }
+                        Text(stringResource(R.string.loud_rating), style = MaterialTheme.typography.titleSmall)
+                        ChoiceRow(
+                            label = stringResource(R.string.loud_rating_none),
+                            selected = rating == null,
+                            onSelect = { rating = null },
+                        )
+                        LoudMarkViewModel.RATING_RANGE.forEach { value ->
+                            ChoiceRow(
+                                label = value.toString(),
+                                selected = rating == value,
+                                onSelect = { rating = value },
+                            )
+                        }
 
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text(stringResource(R.string.loud_note)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                        OutlinedTextField(
+                            value = note,
+                            onValueChange = { note = it },
+                            label = { Text(stringResource(R.string.loud_note)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(onClick = onDismiss) { Text(stringResource(R.string.loud_cancel)) }
+                        TextButton(onClick = { onSave(placeId, rating, note) }) {
+                            Text(stringResource(R.string.loud_save))
+                        }
+                    }
+                }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(placeId, rating, note) }) {
-                Text(stringResource(R.string.loud_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.loud_cancel)) }
-        },
-    )
+        }
+    }
 }
 
 @Composable

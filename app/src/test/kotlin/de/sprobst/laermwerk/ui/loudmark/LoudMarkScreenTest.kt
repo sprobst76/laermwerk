@@ -57,6 +57,15 @@ class LoudMarkScreenTest {
         db.close()
     }
 
+    /** F3: even in a short window the buttons sit outside the scrolling form and stay visible. */
+    @Test
+    @Config(sdk = [35], qualifiers = "w640dp-h300dp-land")
+    fun saveButtonStaysDisplayedInShortWindow() {
+        composeRule.onNodeWithText("Zu laut markieren").performClick()
+        composeRule.onNodeWithText("Speichern").assertIsDisplayed()
+        composeRule.onNodeWithText("Abbrechen").assertIsDisplayed()
+    }
+
     @Test
     fun savingWithoutOptionsCreatesTimestampedEntryThatIsListed() {
         composeRule.onNodeWithText("Noch keine Markierungen.").assertIsDisplayed()
