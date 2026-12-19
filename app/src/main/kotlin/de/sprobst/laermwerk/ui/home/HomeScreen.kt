@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -45,13 +46,29 @@ fun HomeScreen(
     onCalibration: () -> Unit = {},
     /** CSV/JSON export of all data through the share sheet (spec 3.4). */
     onExport: () -> Unit = {},
+    /** Opens the list of unconfirmed measurements. */
+    onDrafts: () -> Unit = {},
 ) {
     val recent by viewModel.recent.collectAsState()
+    val draftCount by viewModel.draftCount.collectAsState()
     AppScaffold(title = stringResource(R.string.app_name), onBack = null) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (draftCount > 0) {
+                Card(onClick = onDrafts, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        if (draftCount == 1) {
+                            stringResource(R.string.home_drafts_one)
+                        } else {
+                            stringResource(R.string.home_drafts, draftCount)
+                        },
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+            }
             Button(onClick = onMeasure, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.home_measure))
             }

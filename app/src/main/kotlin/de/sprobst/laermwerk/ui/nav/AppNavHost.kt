@@ -55,6 +55,8 @@ import de.sprobst.laermwerk.ui.measure.ResultScreen
 import de.sprobst.laermwerk.ui.measure.ResultViewModel
 import de.sprobst.laermwerk.ui.permissions.AppPermission
 import de.sprobst.laermwerk.ui.permissions.PermissionGate
+import de.sprobst.laermwerk.ui.drafts.DraftsScreen
+import de.sprobst.laermwerk.ui.drafts.DraftsViewModel
 import de.sprobst.laermwerk.ui.settings.SettingsScreen
 
 /**
@@ -88,6 +90,7 @@ fun AppNavHost(
                 onHelp = { navController.navigate(HelpRoute) },
                 onCalibration = { navController.navigate(CalibrationRoute) },
                 onExport = { exportAll(container, context, scope) },
+                onDrafts = { navController.navigate(DraftsRoute) },
             )
         }
 
@@ -183,6 +186,26 @@ fun AppNavHost(
                     navController.navigate(MeasuringRoute) {
                         popUpTo<ResultRoute> { inclusive = true }
                     }
+                },
+            )
+        }
+        composable<DraftsRoute> {
+            val viewModel: DraftsViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer { DraftsViewModel(container.measurementRepository, container.placeRepository) }
+                },
+            )
+            DraftsScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onOpen = { item ->
+                    navController.navigate(
+                        if (item.purpose == MeasurementPurpose.NORMAL) {
+                            ResultRoute(item.id)
+                        } else {
+                            CalibrationResultRoute(item.id, item.purpose)
+                        },
+                    )
                 },
             )
         }

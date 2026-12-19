@@ -187,6 +187,17 @@
     <string name="compare_robust">belastbar</string>
     <string name="compare_not_robust">innerhalb der Streuung</string>
 
+    <string name="home_drafts">%1$d unbestätigte Messungen</string>
+    <string name="home_drafts_one">1 unbestätigte Messung</string>
+    <string name="nav_drafts">Unbestätigte Messungen</string>
+    <string name="drafts_intro">Diese Messungen wurden beendet, aber noch nicht gespeichert oder verworfen. Antippen zum Öffnen.</string>
+    <string name="drafts_empty">Keine unbestätigten Messungen.</string>
+    <string name="drafts_item_title">%1$s, %2$s</string>
+    <string name="drafts_item_detail">%1$s: LAeq %2$s dB(A)</string>
+    <string name="drafts_delete">Löschen</string>
+    <string name="purpose_normal">Messung</string>
+    <string name="purpose_floor">Ruhemessung (Systemgrundpegel)</string>
+    <string name="purpose_calibration">Kalibriermessung</string>
     <string name="home_calibration">Kalibrierung</string>
     <string name="cal_intro">Ruhemessung und Kalibrierung gelten nur für die jeweilige Kombination aus Mikrofonquelle, Abtastrate und Format.</string>
     <string name="cal_floor_title">Ruhemessung</string>

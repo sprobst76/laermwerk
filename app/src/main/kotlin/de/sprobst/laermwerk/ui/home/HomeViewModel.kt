@@ -9,6 +9,7 @@ import de.sprobst.laermwerk.data.PlaceRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 /** One row of the "last measurements" list. */
@@ -36,6 +37,11 @@ class HomeViewModel(
             .take(RECENT_LIMIT)
             .map { it.toRecent(names) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Number of unconfirmed (DRAFT) measurements, shown as a hint on Home (R2 M1). */
+    val draftCount: StateFlow<Int> = measurements.observeMeasurements()
+        .map { all -> all.count { it.status == MeasurementStatus.DRAFT } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0)
 
     private fun Measurement.toRecent(names: Map<Long, String>) =
         RecentMeasurement(id, startedAt, names[placeId].orEmpty(), laeqDbfs, calibrationOffsetDb)

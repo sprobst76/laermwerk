@@ -1,5 +1,6 @@
 package de.sprobst.laermwerk.ui.home
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -72,5 +73,47 @@ class HomeScreenTest {
         }
         composeRule.onNodeWithText("Export").performClick()
         assertEquals(1, exports)
+    }
+
+    /** M1: unconfirmed measurements are announced on Home and lead to the drafts list. */
+    @Test
+    fun draftHintShowsCountAndOpensDrafts() {
+        val repo = MeasurementRepository(db)
+        kotlinx.coroutines.runBlocking {
+            repo.insertDraft(TestMeasurements.measurement())
+            repo.insertDraft(TestMeasurements.measurement())
+            repo.markSaved(repo.insertDraft(TestMeasurements.measurement()))
+        }
+        var opened = 0
+        val vm = HomeViewModel(repo, PlaceRepository(db))
+        composeRule.setContent {
+            LaermwerkTheme {
+                HomeScreen(
+                    viewModel = vm,
+                    onMeasure = {}, onLoudMark = {}, onCompare = {}, onOpenResult = {},
+                    onSettings = {}, onHelp = {}, onDrafts = { opened++ },
+                )
+            }
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("2 unbestätigte Messungen").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("2 unbestätigte Messungen").performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun noDraftHintWithoutDrafts() {
+        val vm = HomeViewModel(MeasurementRepository(db), PlaceRepository(db))
+        composeRule.setContent {
+            LaermwerkTheme {
+                HomeScreen(
+                    viewModel = vm,
+                    onMeasure = {}, onLoudMark = {}, onCompare = {}, onOpenResult = {},
+                    onSettings = {}, onHelp = {},
+                )
+            }
+        }
+        composeRule.onAllNodesWithText("unbestätigte", substring = true).assertCountEquals(0)
     }
 }

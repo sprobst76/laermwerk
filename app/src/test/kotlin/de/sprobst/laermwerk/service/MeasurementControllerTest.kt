@@ -175,6 +175,15 @@ class MeasurementControllerTest {
     }
 
     @Test
+    fun purposeOfRequestIsStoredWithTheDraft() = runBlocking {
+        val store = FakeStore()
+        val c = controller(store = store)
+        assertTrue(c.start(request().copy(purpose = de.sprobst.laermwerk.data.MeasurementPurpose.FLOOR)))
+        assertTrue(c.awaitTerminal() is MeasurementState.Finished)
+        assertEquals(de.sprobst.laermwerk.data.MeasurementPurpose.FLOOR, store.inserted.single().purpose)
+    }
+
+    @Test
     fun calibrationFloorAndHaFlagsAreApplied() = runBlocking {
         val cal = Calibration(7, "UNPROCESSED", 48_000, "PCM_16BIT", 100.0, CalibrationMethod.CLASS2_METER, 60.0, 0, true)
         val store = FakeStore(floor = SystemFloorRef(-30.0), calibration = cal)
