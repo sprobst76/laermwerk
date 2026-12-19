@@ -1,6 +1,8 @@
 package de.sprobst.laermwerk.ui.measure
 
+import de.sprobst.laermwerk.data.AppSettings
 import de.sprobst.laermwerk.data.HaStatus
+import kotlinx.coroutines.flow.flowOf
 import de.sprobst.laermwerk.data.LaermwerkDatabase
 import de.sprobst.laermwerk.data.NoiseLevel
 import de.sprobst.laermwerk.data.PlaceRepository
@@ -102,6 +104,17 @@ class MeasureSetupViewModelTest {
         assertNotNull(request)
         assertEquals(id, request!!.placeId)
         assertEquals(NoiseLevel.NORMAL, request.level)
+    }
+
+    @Test
+    fun durationAndCountdownComeFromSettings() = run {
+        val settings = AppSettings(measurementDurationS = 60, countdownS = 20)
+        val model = MeasureSetupViewModel(places, { HaSnapshot.DISABLED }, 4_000L, flowOf(settings))
+        val s = model.await { it.durationS == 60 && it.selectedPlaceId != null }
+        assertEquals(20, s.countdownS)
+        val request = model.buildRequest()!!
+        assertEquals(60, request.durationS)
+        assertEquals(20, request.countdownS)
     }
 
     @Test

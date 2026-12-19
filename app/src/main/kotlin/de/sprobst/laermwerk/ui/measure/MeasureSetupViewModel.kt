@@ -2,6 +2,7 @@ package de.sprobst.laermwerk.ui.measure
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import de.sprobst.laermwerk.data.AppSettings
 import de.sprobst.laermwerk.data.HaStatus
 import de.sprobst.laermwerk.data.NoiseLevel
 import de.sprobst.laermwerk.data.Place
@@ -9,7 +10,10 @@ import de.sprobst.laermwerk.data.PlaceRepository
 import de.sprobst.laermwerk.service.HaStateSource
 import de.sprobst.laermwerk.service.MeasurementRequest
 import de.sprobst.laermwerk.service.NoOpHaStateSource
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -32,6 +36,9 @@ data class MeasureSetupState(
     val haLevel: NoiseLevel? = null,
     /** True while "Wie in HA" is the active selection. */
     val useHa: Boolean = false,
+    /** Measurement duration and countdown from the settings (plan C4). */
+    val durationS: Int = AppSettings.DEFAULT_DURATION_S,
+    val countdownS: Int = AppSettings.DEFAULT_COUNTDOWN_S,
 ) {
     val canStart: Boolean get() = selectedPlaceId != null
 }
@@ -40,6 +47,8 @@ class MeasureSetupViewModel(
     places: PlaceRepository,
     private val ha: HaStateSource = NoOpHaStateSource,
     private val haTimeoutMs: Long = HA_TIMEOUT_MS,
+    /** Settings source for duration and countdown; defaults are used until it emits. */
+    settings: Flow<AppSettings> = flowOf(AppSettings()),
 ) : ViewModel() {
     private val selection = MutableStateFlow(Selection())
 
@@ -53,7 +62,11 @@ class MeasureSetupViewModel(
         }
     }
 
-    val state: StateFlow<MeasureSetupState> = combine(places.observeAll(), selection) { list, sel ->
+    val state: StateFlow<MeasureSetupState> = combine(
+        places.observeAll(),
+        selection,
+        settings.onStart { emit(AppSettings()) },
+    ) { list, sel, s ->
         // Preselect the first place (sortOrder) until the user picks one.
         val effective = sel.placeId?.takeIf { id -> list.any { it.id == id } } ?: list.firstOrNull()?.id
         val useHa = sel.manualLevel == null && sel.haLevel != null
@@ -68,6 +81,8 @@ class MeasureSetupViewModel(
             },
             haLevel = sel.haLevel,
             useHa = useHa,
+            durationS = s.measurementDurationS,
+            countdownS = s.countdownS,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MeasureSetupState())
 
@@ -79,15 +94,11 @@ class MeasureSetupViewModel(
     /** Back to "Wie in HA"; ignored while no HA level is available. */
     fun selectHaLevel() = selection.update { if (it.haLevel != null) it.copy(manualLevel = null) else it }
 
-    /** Duration and countdown defaults (plan C4) until the settings store provides them (T13b). */
-    val durationS: Int = DEFAULT_DURATION_S
-    val countdownS: Int = DEFAULT_COUNTDOWN_S
-
     /** Request for the current selection, or null while no place is selected. */
     fun buildRequest(): MeasurementRequest? {
         val current = state.value
         val placeId = current.selectedPlaceId ?: return null
-        return MeasurementRequest(placeId, current.level, durationS, countdownS)
+        return MeasurementRequest(placeId, current.level, current.durationS, current.countdownS).normalized()
     }
 
     private data class Selection(
@@ -98,8 +109,6 @@ class MeasureSetupViewModel(
     )
 
     companion object {
-        const val DEFAULT_DURATION_S = 120
-        const val DEFAULT_COUNTDOWN_S = 10
         const val HA_TIMEOUT_MS = 4_000L
         private const val STOP_TIMEOUT_MS = 5_000L
     }

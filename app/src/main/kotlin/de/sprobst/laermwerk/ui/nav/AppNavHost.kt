@@ -82,7 +82,13 @@ fun AppNavHost(
         composable<MeasureSetupRoute> {
             val viewModel: MeasureSetupViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer { MeasureSetupViewModel(container.placeRepository, container.haStateSource) }
+                    initializer {
+                        MeasureSetupViewModel(
+                            container.placeRepository,
+                            container.haStateSource,
+                            settings = container.settingsRepository.observe(),
+                        )
+                    }
                 },
             )
             // Request waiting for permissions (JSON so it survives rotation and process death).

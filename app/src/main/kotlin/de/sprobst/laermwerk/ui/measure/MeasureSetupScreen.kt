@@ -77,11 +77,11 @@ fun MeasureSetupScreen(
             )
 
             Text(
-                stringResource(R.string.setup_duration, formatDuration(viewModel.durationS)),
+                stringResource(R.string.setup_duration, formatDuration(state.durationS)),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                stringResource(R.string.setup_countdown, viewModel.countdownS),
+                stringResource(R.string.setup_countdown, state.countdownS),
                 style = MaterialTheme.typography.bodyMedium,
             )
 
