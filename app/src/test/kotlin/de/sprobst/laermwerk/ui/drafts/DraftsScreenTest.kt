@@ -1,7 +1,8 @@
 package de.sprobst.laermwerk.ui.drafts
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,13 +27,16 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class DraftsScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val db = LaermwerkDatabase.inMemory(RuntimeEnvironment.getApplication())
     private val repo = MeasurementRepository(db)
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() {
+        composeRule.activityRule.scenario.close() // dispose composition/ViewModels before the DB goes away
+        db.close()
+    }
 
     private fun show(onOpen: (DraftItem) -> Unit = {}) {
         val vm = DraftsViewModel(repo, PlaceRepository(db))

@@ -1,7 +1,8 @@
 package de.sprobst.laermwerk.ui.home
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import de.sprobst.laermwerk.ui.measure.TestMeasurements
@@ -24,12 +25,15 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class HomeScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val db = LaermwerkDatabase.inMemory(RuntimeEnvironment.getApplication())
 
     @After
-    fun tearDown() = db.close()
+    fun tearDown() {
+        composeRule.activityRule.scenario.close() // dispose composition/ViewModels before the DB goes away
+        db.close()
+    }
 
     /** Plan C12/E4: the list shows raw dBFS + offset, labelled "relativ" without calibration. */
     @Test

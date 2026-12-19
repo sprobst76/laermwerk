@@ -2,7 +2,8 @@ package de.sprobst.laermwerk.ui.nav
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -28,7 +29,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [35])
 class AppNavHostTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var db: LaermwerkDatabase
 
@@ -73,6 +74,7 @@ class AppNavHostTest {
 
     @After
     fun tearDown() {
+        composeRule.activityRule.scenario.close() // dispose composition/ViewModels before the DB goes away
         db.close()
     }
 

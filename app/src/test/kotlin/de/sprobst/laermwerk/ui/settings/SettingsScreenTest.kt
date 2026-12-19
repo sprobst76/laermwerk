@@ -3,7 +3,8 @@ package de.sprobst.laermwerk.ui.settings
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
@@ -37,7 +38,7 @@ private class FakeSecretStore : SecretStore {
 @Config(sdk = [35])
 class SettingsScreenTest {
     @get:Rule
-    val rule = createComposeRule()
+    val rule = createAndroidComposeRule<ComponentActivity>()
 
     @get:Rule
     val tmp = TemporaryFolder()
@@ -51,6 +52,7 @@ class SettingsScreenTest {
 
     @After
     fun tearDown() {
+        rule.activityRule.scenario.close() // dispose composition/ViewModels before the DB goes away
         db.close()
     }
 

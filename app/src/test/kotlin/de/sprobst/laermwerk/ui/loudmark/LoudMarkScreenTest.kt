@@ -2,7 +2,8 @@ package de.sprobst.laermwerk.ui.loudmark
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -34,7 +35,7 @@ import java.util.Locale
 @Config(sdk = [35])
 class LoudMarkScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var db: LaermwerkDatabase
     private lateinit var marks: LoudMarkRepository
@@ -54,6 +55,7 @@ class LoudMarkScreenTest {
 
     @After
     fun tearDown() {
+        composeRule.activityRule.scenario.close() // dispose composition/ViewModels before the DB goes away
         db.close()
     }
 
