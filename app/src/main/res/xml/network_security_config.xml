@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext is allowed because the Home Assistant host is only known at runtime.
+  The app-level UrlGuard restricts http:// to private/local hosts and forces https:// otherwise.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
