@@ -49,6 +49,9 @@ class LevelAccumulator(
         }
     }
 
+    /** Current Fast-weighted level in dB (also during the discard period); -Infinity before any input. */
+    fun currentLafDb(): Double = powerToDb(fast.power)
+
     /** Number of samples counted after the discard period. */
     val sampleCount: Long get() = count
 
