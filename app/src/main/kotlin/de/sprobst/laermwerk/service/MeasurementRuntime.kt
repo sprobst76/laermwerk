@@ -11,7 +11,12 @@ import de.sprobst.laermwerk.data.Calibration
 import de.sprobst.laermwerk.data.CalibrationRepository
 import de.sprobst.laermwerk.data.LaermwerkDatabase
 import de.sprobst.laermwerk.data.Measurement
+import de.sprobst.laermwerk.data.KeystoreSecretStore
 import de.sprobst.laermwerk.data.MeasurementRepository
+import de.sprobst.laermwerk.data.SettingsRepository
+import de.sprobst.laermwerk.ha.HaStateReader
+import de.sprobst.laermwerk.ui.permissions.AppPermission
+import de.sprobst.laermwerk.ui.permissions.isGranted
 import de.sprobst.laermwerk.data.SystemFloorRepository
 import de.sprobst.laermwerk.dsp.analysis.SystemFloorRef
 import de.sprobst.laermwerk.dsp.spectrum.ThirdOctaveBands
@@ -40,7 +45,7 @@ object MeasurementRuntime {
             controller ?: create(context.applicationContext).also { controller = it }
         }
 
-    /** Replaces the controller (tests, or later wiring with a real [HaStateSource] in T22). */
+    /** Replaces the controller (tests, the real controller uses [HaStateReader]). */
     @VisibleForTesting
     fun install(c: MeasurementController) {
         synchronized(this) { controller = c }
@@ -51,6 +56,11 @@ object MeasurementRuntime {
         return MeasurementController(
             captureFactory = { listener -> AudioCaptureSession(app, AudioCapture.selectSource(app), listener) },
             store = RoomMeasurementStore(database),
+            ha = HaStateReader(
+                settings = { SettingsRepository(app).observe().first() },
+                secrets = KeystoreSecretStore(app),
+                localNetworkAllowed = { isGranted(app, AppPermission.LocalNetwork) },
+            ),
             deviceInfo = DeviceInfo(
                 model = "${Build.MANUFACTURER} ${Build.MODEL}",
                 appVersion = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }

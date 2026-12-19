@@ -1,5 +1,7 @@
 package de.sprobst.laermwerk.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -35,6 +39,12 @@ import de.sprobst.laermwerk.data.NoiseLevel
 import de.sprobst.laermwerk.data.SecretId
 import de.sprobst.laermwerk.data.SecretStore
 import de.sprobst.laermwerk.data.SettingsRepository
+import de.sprobst.laermwerk.R
+import de.sprobst.laermwerk.ha.HaConnectionTester
+import de.sprobst.laermwerk.ha.HaResult
+import de.sprobst.laermwerk.ui.common.HaTexts
+import de.sprobst.laermwerk.ui.permissions.AppPermission
+import de.sprobst.laermwerk.ui.permissions.isGranted
 import kotlinx.coroutines.launch
 
 /** Which secrets are set. The values themselves never enter the UI layer. */
@@ -49,8 +59,42 @@ fun SettingsScreen(
     placeRepository: PlaceRepository,
     secretStore: SecretStore,
     modifier: Modifier = Modifier,
+    /** Null hides the "Verbindung testen" button. */
+    haConnectionTester: HaConnectionTester? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var testLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var testRunning by remember { mutableStateOf(false) }
+    var pendingTest by remember { mutableStateOf<AppSettings?>(null) }
+
+    fun runTest(s: AppSettings) {
+        val tester = haConnectionTester ?: return
+        scope.launch {
+            testRunning = true
+            testLines = listOf(context.getString(R.string.ha_test_running))
+            val report = tester.test(s)
+            testLines = if (report.isEmpty()) {
+                listOf(context.getString(R.string.ha_test_no_entities))
+            } else {
+                report.map { t ->
+                    when (val r = t.result) {
+                        is HaResult.Success -> context.getString(R.string.ha_test_ok, t.entityId, r.state.state)
+                        is HaResult.Failure ->
+                            context.getString(R.string.ha_test_fail, t.entityId, context.getString(HaTexts.haError(r.error)))
+                    }
+                }
+            }
+            testRunning = false
+        }
+    }
+
+    // ACCESS_LOCAL_NETWORK (API 37+) is requested before the first HA access; denial keeps HA disabled.
+    val localNetworkLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        val s = pendingTest
+        pendingTest = null
+        if (ok) s?.let(::runTest) else testLines = listOf(context.getString(R.string.ha_local_network_denied))
+    }
     val settings by settingsRepository.observe().collectAsState(initial = AppSettings())
     val places by placeRepository.observeAll().collectAsState(initial = emptyList())
     var secrets by remember { mutableStateOf(SecretsState(tokenSet = false, webhookIdSet = false)) }
@@ -64,10 +108,25 @@ fun SettingsScreen(
         places = places,
         errorMessage = error,
         modifier = modifier,
+        testLines = testLines,
+        testRunning = testRunning,
+        onTestConnection = haConnectionTester?.let {
+            { s: AppSettings ->
+                if (isGranted(context, AppPermission.LocalNetwork)) {
+                    runTest(s)
+                } else {
+                    pendingTest = s
+                    localNetworkLauncher.launch(AppPermission.LocalNetwork.manifestName)
+                }
+            }
+        },
         onSave = { new ->
             scope.launch {
                 error = runCatching { settingsRepository.save(new) }
                     .fold(onSuccess = { null }, onFailure = { "Speichern fehlgeschlagen." })
+                if (new.haBaseUrl != null && !isGranted(context, AppPermission.LocalNetwork)) {
+                    localNetworkLauncher.launch(AppPermission.LocalNetwork.manifestName)
+                }
             }
         },
         onSecretSet = { id, value ->
@@ -187,6 +246,9 @@ fun SettingsContent(
     onPlaceDelete: (Place) -> Unit,
     modifier: Modifier = Modifier,
     errorMessage: String? = null,
+    onTestConnection: ((AppSettings) -> Unit)? = null,
+    testLines: List<String> = emptyList(),
+    testRunning: Boolean = false,
 ) {
     var form by remember(settings) { mutableStateOf(SettingsForm.from(settings)) }
     val (validSettings, validationError) = form.validate()
@@ -224,6 +286,15 @@ fun SettingsContent(
         }
         EntityField("Entity: Außentemperatur (optional)", form.outdoorTempEntity) {
             form = form.copy(outdoorTempEntity = it)
+        }
+
+        if (onTestConnection != null) {
+            OutlinedButton(
+                onClick = { validSettings?.let(onTestConnection) },
+                enabled = validSettings?.haBaseUrl != null && !testRunning,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.ha_test_button)) }
+            testLines.forEach { Text(it) }
         }
 
         Text("Level-Mapping (HA-Zustand je Stufe)", style = androidx.compose.material3.MaterialTheme.typography.titleSmall)

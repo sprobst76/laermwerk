@@ -7,6 +7,14 @@ import de.sprobst.laermwerk.data.LoudMark
 import de.sprobst.laermwerk.data.LoudMarkRepository
 import de.sprobst.laermwerk.data.Place
 import de.sprobst.laermwerk.data.PlaceRepository
+import de.sprobst.laermwerk.ha.WebhookPayload
+import de.sprobst.laermwerk.ha.WebhookResult
+import de.sprobst.laermwerk.service.HaSnapshot
+import de.sprobst.laermwerk.service.HaStateSource
+import de.sprobst.laermwerk.service.NoOpHaStateSource
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -24,13 +32,26 @@ data class LoudMarkItem(
 
 /**
  * Subjective "too loud" marks. Only the timestamp is mandatory; place, rating (1..5) and note are optional.
- * HA state is not read yet (T22), so marks are stored with [HaStatus.DISABLED].
+ * The HA state is read from [ha] when saving ([HaStatus.DISABLED] if HA is not configured). If [webhook]
+ * is given, the stored mark is pushed best-effort; the result is only shown ([webhookResult]), never stored.
  */
 class LoudMarkViewModel(
     private val marks: LoudMarkRepository,
     placeRepository: PlaceRepository,
     private val now: () -> Long = System::currentTimeMillis,
+    private val ha: HaStateSource = NoOpHaStateSource,
+    private val webhook: (suspend (WebhookPayload) -> WebhookResult)? = null,
 ) : ViewModel() {
+    private val placeRepo = placeRepository
+    private val _webhookResult = MutableStateFlow<WebhookResult?>(null)
+
+    /** Outcome of the last push (UI only); null until a push happened. */
+    val webhookResult: StateFlow<WebhookResult?> = _webhookResult.asStateFlow()
+
+    fun clearWebhookResult() {
+        _webhookResult.value = null
+    }
+
     val places: StateFlow<List<Place>> = placeRepository.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
@@ -50,19 +71,25 @@ class LoudMarkViewModel(
     /** Stores a mark with the current time. Blank notes are stored as null. */
     fun save(placeId: Long?, rating: Int?, note: String?) {
         require(rating == null || rating in RATING_RANGE) { "rating must be 1..5" }
+        val at = now()
         viewModelScope.launch {
-            marks.add(
-                LoudMark(
-                    at = now(),
-                    placeId = placeId,
-                    rating = rating,
-                    haStatus = HaStatus.DISABLED,
-                    haLevel = null,
-                    relVent = null,
-                    bypass = null,
-                    note = note?.trim()?.takeIf { it.isNotEmpty() },
-                ),
+            val snapshot = runCatching { ha.read() }.getOrDefault(HaSnapshot(HaStatus.UNKNOWN))
+            val mark = LoudMark(
+                at = at,
+                placeId = placeId,
+                rating = rating,
+                haStatus = snapshot.status,
+                haLevel = snapshot.level,
+                relVent = snapshot.relVent,
+                bypass = snapshot.bypass,
+                note = note?.trim()?.takeIf { it.isNotEmpty() },
             )
+            marks.add(mark)
+            webhook?.let { push ->
+                val placeName = placeId?.let { id -> placeRepo.observeAll().first().firstOrNull { it.id == id }?.name }
+                val result = push(WebhookPayload.forLoudMark(mark, placeName))
+                if (result != WebhookResult.Disabled) _webhookResult.value = result
+            }
         }
     }
 

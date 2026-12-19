@@ -8,8 +8,12 @@ import de.sprobst.laermwerk.data.MeasurementRepository
 import de.sprobst.laermwerk.data.MeasurementStatus
 import de.sprobst.laermwerk.data.PlaceRepository
 import de.sprobst.laermwerk.data.SystemFloorRepository
+import de.sprobst.laermwerk.ha.WebhookPayload
+import de.sprobst.laermwerk.ha.WebhookResult
 import de.sprobst.laermwerk.service.MeasurementRequest
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -42,6 +46,11 @@ class ResultViewModel(
     private val floors: SystemFloorRepository,
     /** Tests pass a background scope; production uses [viewModelScope]. */
     scopeOverride: CoroutineScope? = null,
+    /** Best-effort HA webhook push after saving; null = not wired. Result is shown, never stored (C18). */
+    private val webhook: (suspend (WebhookPayload) -> WebhookResult)? = null,
+    /** Outlives the screen, which pops right after saving. */
+    private val webhookScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val onWebhookResult: (WebhookResult) -> Unit = {},
 ) : ViewModel() {
     private val scope: CoroutineScope = scopeOverride ?: viewModelScope
 
@@ -66,6 +75,13 @@ class ResultViewModel(
         if (!loaded.isDraft || loaded.isRejected) return
         scope.launch {
             measurements.markSaved(measurementId)
+            webhook?.let { push ->
+                val payload = WebhookPayload.forMeasurement(loaded.measurement, loaded.placeName.ifEmpty { null })
+                webhookScope.launch {
+                    val result = push(payload)
+                    if (result != WebhookResult.Disabled) onWebhookResult(result)
+                }
+            }
             onDone()
         }
     }

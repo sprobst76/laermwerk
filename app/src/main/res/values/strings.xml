@@ -181,4 +181,24 @@
     <string name="cal_save_calibration">Kalibrierung speichern</string>
     <string name="cal_discard">Verwerfen</string>
     <string name="cal_not_found">Die Messung wurde nicht gefunden.</string>
+
+    <string name="webhook_sent">An Home Assistant gesendet (Zustellung im HA-Logbuch prüfen).</string>
+    <string name="webhook_failed_not_configured">HA-Webhook nicht gesendet: URL oder Webhook-ID fehlt.</string>
+    <string name="webhook_failed_invalid_url">HA-Webhook nicht gesendet: URL ungültig oder unverschlüsselt außerhalb des lokalen Netzes.</string>
+    <string name="webhook_failed_rejected">HA-Webhook abgelehnt (HTTP-Fehler). Webhook-ID prüfen.</string>
+    <string name="webhook_failed_timeout">HA-Webhook nicht gesendet: Zeitüberschreitung.</string>
+    <string name="webhook_failed_unreachable">HA-Webhook nicht gesendet: Home Assistant nicht erreichbar.</string>
+    <string name="ha_test_button">Verbindung testen</string>
+    <string name="ha_test_running">Teste Verbindung …</string>
+    <string name="ha_test_no_entities">Keine Entity konfiguriert, nichts zu testen.</string>
+    <string name="ha_test_ok">%1$s: OK (Zustand: %2$s)</string>
+    <string name="ha_test_fail">%1$s: %2$s</string>
+    <string name="ha_err_not_configured">URL oder Token fehlt.</string>
+    <string name="ha_err_invalid_url">URL ungültig, oder http:// außerhalb des lokalen Netzes (dort ist https:// nötig).</string>
+    <string name="ha_err_unauthorized">Token abgelehnt (401/403). Token prüfen oder neu erzeugen.</string>
+    <string name="ha_err_entity_not_found">Entity nicht gefunden (404). Entity-ID prüfen.</string>
+    <string name="ha_err_timeout">Zeitüberschreitung. Home Assistant antwortet nicht.</string>
+    <string name="ha_err_unreachable">Nicht erreichbar. Adresse, WLAN und Port prüfen.</string>
+    <string name="ha_err_unexpected">Unerwartete Antwort von Home Assistant.</string>
+    <string name="ha_local_network_denied">Zugriff auf das lokale Netzwerk abgelehnt: Home Assistant bleibt deaktiviert. Die Berechtigung kann in den App-Einstellungen erteilt werden.</string>
 </resources>

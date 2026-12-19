@@ -1,5 +1,6 @@
 package de.sprobst.laermwerk.ui.nav
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -10,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -33,6 +35,7 @@ import de.sprobst.laermwerk.ui.help.HelpScreen
 import de.sprobst.laermwerk.ui.home.HomeViewModel
 import de.sprobst.laermwerk.ui.measure.MeasureSetupScreen
 import de.sprobst.laermwerk.ui.loudmark.LoudMarkScreen
+import de.sprobst.laermwerk.ui.common.HaTexts
 import de.sprobst.laermwerk.ui.loudmark.LoudMarkViewModel
 import de.sprobst.laermwerk.service.MeasurementRequest
 import de.sprobst.laermwerk.ui.measure.MeasureSetupViewModel
@@ -130,6 +133,7 @@ fun AppNavHost(
         }
         composable<ResultRoute> { entry ->
             val id = entry.toRoute<ResultRoute>().id
+            val context = LocalContext.current.applicationContext
             val viewModel: ResultViewModel = viewModel(
                 factory = viewModelFactory {
                     initializer {
@@ -138,6 +142,10 @@ fun AppNavHost(
                             container.measurementRepository,
                             container.placeRepository,
                             container.systemFloorRepository,
+                            webhook = container.webhookPusher?.let { p -> { payload -> p.push(payload) } },
+                            onWebhookResult = { r ->
+                                Toast.makeText(context, context.getString(HaTexts.webhookResult(r)), Toast.LENGTH_LONG).show()
+                            },
                         )
                     }
                 },
@@ -164,7 +172,12 @@ fun AppNavHost(
             val viewModel: LoudMarkViewModel = viewModel(
                 factory = viewModelFactory {
                     initializer {
-                        LoudMarkViewModel(container.loudMarkRepository, container.placeRepository)
+                        LoudMarkViewModel(
+                            container.loudMarkRepository,
+                            container.placeRepository,
+                            ha = container.haStateSource,
+                            webhook = container.webhookPusher?.let { p -> { payload -> p.push(payload) } },
+                        )
                     }
                 },
             )
@@ -242,6 +255,7 @@ fun AppNavHost(
                     settingsRepository = container.settingsRepository,
                     placeRepository = container.placeRepository,
                     secretStore = container.secretStore,
+                    haConnectionTester = container.haConnectionTester,
                     modifier = Modifier.padding(padding),
                 )
             }

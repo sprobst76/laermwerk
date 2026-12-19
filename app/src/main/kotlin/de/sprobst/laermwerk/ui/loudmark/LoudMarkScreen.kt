@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.data.Place
+import de.sprobst.laermwerk.ui.common.HaTexts
 import de.sprobst.laermwerk.ui.nav.AppScaffold
 import java.time.Instant
 import java.time.ZoneId
@@ -49,6 +50,7 @@ fun LoudMarkScreen(
 ) {
     val items by viewModel.items.collectAsState()
     val places by viewModel.places.collectAsState()
+    val webhookResult by viewModel.webhookResult.collectAsState()
     var dialogOpen by remember { mutableStateOf(false) }
 
     AppScaffold(title = stringResource(R.string.nav_loud_mark), onBack = onBack) { padding ->
@@ -59,6 +61,7 @@ fun LoudMarkScreen(
             Button(onClick = { dialogOpen = true }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.loud_add))
             }
+            webhookResult?.let { Text(stringResource(HaTexts.webhookResult(it)), style = MaterialTheme.typography.bodyMedium) }
             Text(stringResource(R.string.loud_list_title), style = MaterialTheme.typography.titleMedium)
             if (items.isEmpty()) {
                 Text(stringResource(R.string.loud_empty), style = MaterialTheme.typography.bodyMedium)
