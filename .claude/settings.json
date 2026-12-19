@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew *)",
+      "Bash(/home/spro/development/Lärmwerk/gradlew *)",
+      "Bash(adb devices)",
+      "Bash(adb shell getprop *)",
+      "Bash(adb shell dumpsys *)",
+      "Bash(adb exec-out screencap *)",
+      "Bash(adb install *)"
+    ]
+  }
+}
