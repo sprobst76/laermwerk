@@ -1,6 +1,15 @@
 package de.sprobst.laermwerk.ui.nav
 
+import android.content.Context
+import android.content.Intent
 import android.widget.Toast
+import androidx.compose.runtime.rememberCoroutineScope
+import de.sprobst.laermwerk.export.ExportShare
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -60,6 +69,8 @@ fun AppNavHost(
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = startDestination) {
         composable<HomeRoute> {
+            val context = LocalContext.current
+            val scope = rememberCoroutineScope()
             val viewModel: HomeViewModel = viewModel(
                 factory = viewModelFactory {
                     initializer {
@@ -76,6 +87,7 @@ fun AppNavHost(
                 onSettings = { navController.navigate(SettingsRoute) },
                 onHelp = { navController.navigate(HelpRoute) },
                 onCalibration = { navController.navigate(CalibrationRoute) },
+                onExport = { exportAll(container, context, scope) },
             )
         }
 
@@ -283,6 +295,24 @@ fun AppNavHost(
                 args.source?.let { name -> CaptureSource.entries.firstOrNull { it.name == name } }
             }
             DiagnosticsScreen(initialOverride = override, autoStart = args.autoStart)
+        }
+    }
+}
+
+/** Writes all measurements and loud marks as CSV + JSON and opens the share sheet (spec 3.4). */
+private fun exportAll(container: AppContainer, context: Context, scope: CoroutineScope) {
+    scope.launch {
+        val intent = runCatching {
+            val measurements = container.measurementRepository.observeMeasurements().first()
+            val marks = container.loudMarkRepository.observeAll().first()
+            withContext(Dispatchers.IO) { ExportShare.exportAll(context, measurements, marks) }
+        }.getOrNull()
+        withContext(Dispatchers.Main) {
+            if (intent == null) {
+                Toast.makeText(context, context.getString(R.string.export_failed), Toast.LENGTH_LONG).show()
+            } else {
+                context.startActivity(Intent.createChooser(intent, context.getString(R.string.export_chooser_title)))
+            }
         }
     }
 }

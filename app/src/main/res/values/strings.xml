@@ -17,6 +17,9 @@
     <string name="home_measure">Messung</string>
     <string name="home_loud_mark">Zu laut</string>
     <string name="home_compare">Vergleich</string>
+    <string name="home_export">Export</string>
+    <string name="export_chooser_title">Messdaten teilen (CSV und JSON)</string>
+    <string name="export_failed">Export fehlgeschlagen.</string>
     <string name="home_recent">Letzte Messungen</string>
     <string name="home_recent_empty">Noch keine Messungen.</string>
     <string name="home_recent_item">%1$s, %2$s: LAeq %3$.1f dBFS</string>

@@ -3,6 +3,7 @@ package de.sprobst.laermwerk.ui.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +42,8 @@ fun HomeScreen(
     onSettings: () -> Unit,
     onHelp: () -> Unit,
     onCalibration: () -> Unit = {},
+    /** CSV/JSON export of all data through the share sheet (spec 3.4). */
+    onExport: () -> Unit = {},
 ) {
     val recent by viewModel.recent.collectAsState()
     AppScaffold(title = stringResource(R.string.app_name), onBack = null) { padding ->
@@ -59,10 +62,11 @@ fun HomeScreen(
                     Text(stringResource(R.string.home_compare))
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = onSettings) { Text(stringResource(R.string.nav_settings)) }
                 TextButton(onClick = onCalibration) { Text(stringResource(R.string.home_calibration)) }
                 TextButton(onClick = onHelp) { Text(stringResource(R.string.nav_help)) }
+                TextButton(onClick = onExport) { Text(stringResource(R.string.home_export)) }
             }
             Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium)
             if (recent.isEmpty()) {

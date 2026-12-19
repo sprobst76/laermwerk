@@ -4,7 +4,13 @@ import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import de.sprobst.laermwerk.data.LoudMark
+import de.sprobst.laermwerk.data.Measurement
 import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * Writes export documents into the app cache and builds a share intent for them.
@@ -44,6 +50,29 @@ object ExportShare {
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         return intent
     }
+
+    /**
+     * Writes the complete export (measurements CSV, loud marks CSV, JSON with both) and returns the
+     * share intent for the three files. Older export files are removed first so the cache stays small.
+     */
+    fun exportAll(
+        context: Context,
+        measurements: List<Measurement>,
+        loudMarks: List<LoudMark>,
+        nowMillis: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): Intent {
+        File(context.cacheDir, EXPORT_DIR).listFiles()?.forEach { it.delete() }
+        val stamp = FILE_STAMP.format(Instant.ofEpochMilli(nowMillis).atZone(zone))
+        val files = listOf(
+            writeFile(context, "laermwerk-messungen-$stamp.csv", CsvExporter.measurements(measurements, zone)),
+            writeFile(context, "laermwerk-markierungen-$stamp.csv", CsvExporter.loudMarks(loudMarks, zone)),
+            writeFile(context, "laermwerk-$stamp.json", JsonExporter.export(measurements, loudMarks, zone, nowMillis)),
+        )
+        return shareIntent(context, files)
+    }
+
+    private val FILE_STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT)
 
     internal fun mimeFor(file: File): String = when (file.extension.lowercase()) {
         "csv" -> "text/csv"

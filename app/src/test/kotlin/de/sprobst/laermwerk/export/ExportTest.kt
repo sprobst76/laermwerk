@@ -181,5 +181,22 @@ class ExportTest {
         val uris = multiple.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)!!
         assertEquals(2, uris.size)
         assertEquals(2, multiple.clipData!!.itemCount)
+
+        // Complete export as wired to the home screen: two CSV documents plus JSON, old files removed.
+        val all = ExportShare.exportAll(
+            context, listOf(measurement()), listOf(loudMark()),
+            nowMillis = 1_766_170_800_000L, zone = ZoneId.of("Europe/Berlin"),
+        )
+        assertEquals(Intent.ACTION_SEND_MULTIPLE, all.action)
+        val names = all.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)!!.map { it.lastPathSegment!! }
+        assertEquals(
+            listOf("laermwerk-messungen-20251219-200000.csv", "laermwerk-markierungen-20251219-200000.csv", "laermwerk-20251219-200000.json"),
+            names.map { it.substringAfterLast('/') },
+        )
+        val dir = java.io.File(context.cacheDir, ExportShare.EXPORT_DIR)
+        assertEquals(3, dir.listFiles()!!.size)
+        val json2 = JsonExporter.parse(java.io.File(dir, "laermwerk-20251219-200000.json").readText())
+        assertEquals(1, json2.measurements.size)
+        assertEquals(1, json2.loudMarks.size)
     }
 }
