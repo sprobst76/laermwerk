@@ -28,5 +28,16 @@
             android:name=".service.MeasurementService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <!-- Shares export files from cacheDir/exports only (see ExportShare). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.exports"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/export_file_paths" />
+        </provider>
     </application>
 </manifest>
