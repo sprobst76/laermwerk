@@ -71,6 +71,29 @@ class ResultViewModelTest {
     }
 
     @Test
+    fun doubleTapOnSaveRunsOnceWithoutCrash() = runBlocking {
+        val errors = java.util.concurrent.CopyOnWriteArrayList<Throwable>()
+        val guarded = CoroutineScope(
+            SupervisorJob() + Dispatchers.Default + kotlinx.coroutines.CoroutineExceptionHandler { _, e -> errors += e },
+        )
+        try {
+            val id = measurements.insertDraft(TestMeasurements.measurement())
+            val vm = ResultViewModel(id, measurements, PlaceRepository(db), SystemFloorRepository(db), guarded)
+            vm.loaded()
+            val done = java.util.concurrent.atomic.AtomicInteger()
+            vm.save { done.incrementAndGet() }
+            vm.save { done.incrementAndGet() }
+            vm.discard { done.incrementAndGet() }
+            withTimeout(10_000) { measurements.observeMeasurement(id).first { it?.status == MeasurementStatus.SAVED } }
+            kotlinx.coroutines.delay(300)
+            assertEquals(1, done.get())
+            assertTrue(errors.toString(), errors.isEmpty())
+        } finally {
+            guarded.cancel()
+        }
+    }
+
+    @Test
     fun rejectedDraftCannotBeSaved() = runBlocking {
         val id = measurements.insertDraft(
             TestMeasurements.measurement(flags = TestMeasurements.flags(ValidityFlag.CLIPPED)),

@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 sealed interface ResultUiState {
@@ -54,6 +55,11 @@ class ResultViewModel(
 ) : ViewModel() {
     private val scope: CoroutineScope = scopeOverride ?: viewModelScope
 
+    /**
+     * Set once save/discard/repeat was accepted. The screen leaves right afterwards; a second tap
+     * before Room re-emits the row must not run the action again (markSaved would throw).
+     */
+    private val actionTaken = AtomicBoolean(false)
 
     val state: StateFlow<ResultUiState> = combine(
         measurements.observeMeasurement(measurementId),
@@ -73,6 +79,7 @@ class ResultViewModel(
     fun save(onDone: () -> Unit) {
         val loaded = state.value as? ResultUiState.Loaded ?: return
         if (!loaded.isDraft || loaded.isRejected) return
+        if (!actionTaken.compareAndSet(false, true)) return
         scope.launch {
             measurements.markSaved(measurementId)
             webhook?.let { push ->
@@ -88,6 +95,7 @@ class ResultViewModel(
 
     /** Deletes the measurement (discarding a DRAFT or removing a saved one). */
     fun discard(onDone: () -> Unit) {
+        if (!actionTaken.compareAndSet(false, true)) return
         scope.launch {
             measurements.getMeasurement(measurementId)?.let { measurements.delete(it) }
             onDone()
@@ -97,6 +105,7 @@ class ResultViewModel(
     /** Deletes a DRAFT and hands back the request that reproduces the measurement. */
     fun repeat(onRequest: (MeasurementRequest) -> Unit) {
         val m = (state.value as? ResultUiState.Loaded)?.measurement ?: return
+        if (!actionTaken.compareAndSet(false, true)) return
         scope.launch {
             if (m.status == MeasurementStatus.DRAFT) measurements.delete(m)
             onRequest(
