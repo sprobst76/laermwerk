@@ -274,7 +274,8 @@ class MeasurementControllerTest {
         c.abort()
         val end = c.awaitTerminal()
         assertEquals(MeasurementState.Failed(FailureReason.ABORTED), end)
-        assertTrue(sessions.single().stopCalls.get() >= 1)
+        // The terminal state is published before the capture is stopped in `finally`, so wait for the stop call.
+        withTimeout(5_000) { while (sessions.single().stopCalls.get() < 1) delay(10) }
         assertTrue(store.inserted.isEmpty())
         delay(100) // a late block must not overwrite the terminal state
         assertEquals(MeasurementState.Failed(FailureReason.ABORTED), c.state.value)
