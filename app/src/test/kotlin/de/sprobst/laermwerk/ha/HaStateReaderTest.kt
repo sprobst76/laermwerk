@@ -45,6 +45,15 @@ class HaStateReaderTest {
         assertEquals(Instant.parse("2026-12-19T10:00:00Z").toEpochMilli(), snap.levelLastChanged)
     }
 
+    /** NaN/Infinity would end up as invalid JSON in the webhook body and in exports. */
+    @Test
+    fun `non-finite ventilation values are dropped`() = runBlocking {
+        for (raw in listOf("NaN", "Infinity", "-Infinity")) {
+            val snap = reader { if (it == "sensor.rel") ok(raw) else ok("normal") }.read()
+            assertNull("relVent for $raw", snap.relVent)
+        }
+    }
+
     @Test
     fun `unmapped state is kept raw and unavailable becomes null`() = runBlocking {
         assertEquals("Party", reader { ok("Party") }.read().level)

@@ -54,7 +54,8 @@ class HaStateReader(
         return HaSnapshot(
             status = failure?.let { statusFor(it.error) } ?: HaStatus.OK,
             level = levelState?.state?.takeUnless { isUnavailable(it) }?.let { mapLevel(s, it) },
-            relVent = (relVentRes as? HaResult.Success)?.state?.state?.toDoubleOrNull(),
+            // toDoubleOrNull() accepts "NaN"/"Infinity"; those would break the webhook JSON.
+            relVent = (relVentRes as? HaResult.Success)?.state?.state?.toDoubleOrNull()?.takeIf { it.isFinite() },
             bypass = (bypassRes as? HaResult.Success)?.state?.state?.let(::parseBool),
             levelLastChanged = levelState?.lastChanged
                 ?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() },
