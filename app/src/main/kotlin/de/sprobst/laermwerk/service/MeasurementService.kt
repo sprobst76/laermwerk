@@ -27,6 +27,7 @@ class MeasurementService : Service() {
     private var observer: Job? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var lastText: String? = null
+    private var lastNotifyMs: Long = Long.MIN_VALUE / 2
 
     private val controller by lazy { MeasurementRuntime.controller(this) }
 
@@ -80,8 +81,10 @@ class MeasurementService : Service() {
             controller.state.collect { state ->
                 if (state.isActive) {
                     val text = MeasurementNotification.text(state)
-                    if (text != lastText) {
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (text != lastText && MeasurementNotification.updateDue(lastNotifyMs, now)) {
                         lastText = text
+                        lastNotifyMs = now
                         getSystemService(NotificationManager::class.java)
                             .notify(MeasurementNotification.NOTIFICATION_ID, MeasurementNotification.build(this@MeasurementService, state))
                     }

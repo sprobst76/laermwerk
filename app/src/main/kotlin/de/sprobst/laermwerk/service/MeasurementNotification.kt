@@ -16,6 +16,12 @@ object MeasurementNotification {
     const val CHANNEL_ID = "measurement"
     const val NOTIFICATION_ID = 1001
 
+    /** Android sheds updates above ~5/s per app; the live level text changes ~10/s. */
+    const val MIN_UPDATE_INTERVAL_MS = 1000L
+
+    fun updateDue(lastUpdateMs: Long, nowMs: Long): Boolean =
+        nowMs - lastUpdateMs >= MIN_UPDATE_INTERVAL_MS
+
     fun ensureChannel(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
