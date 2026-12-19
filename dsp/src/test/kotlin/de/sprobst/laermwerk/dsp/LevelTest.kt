@@ -64,6 +64,11 @@ class LevelTest {
         assertEquals(5.0, percentile(ramp, 5.0), 1e-12)
         assertEquals(50.0, percentile(ramp, 50.0), 1e-12)
         assertEquals(0.5, percentile(doubleArrayOf(0.0, 1.0), 50.0), 1e-12)
+        // -Infinity (LAF of digital silence) must not yield NaN
+        val inf = Double.NEGATIVE_INFINITY
+        assertEquals(inf, percentile(doubleArrayOf(inf, inf, inf), 5.0))
+        assertEquals(inf, percentile(doubleArrayOf(inf, -50.0, -40.0), 5.0))
+        assertEquals(-50.0, percentile(doubleArrayOf(inf, -50.0, -40.0), 50.0))
     }
 
     @Test

@@ -2,6 +2,8 @@ package de.sprobst.laermwerk.dsp.spectrum
 
 import de.sprobst.laermwerk.dsp.TestSignals
 import de.sprobst.laermwerk.dsp.fft.Fft
+import de.sprobst.laermwerk.dsp.filter.designAWeighting
+import de.sprobst.laermwerk.dsp.level.LevelAccumulator
 import de.sprobst.laermwerk.dsp.util.dbToPower
 import de.sprobst.laermwerk.dsp.util.powerToDb
 import de.sprobst.laermwerk.dsp.util.rmsDb
@@ -80,7 +82,14 @@ class WelchAccumulatorTest {
         val laeqRef = powerToDb(sumA / (n.toDouble() * n))
         val aBands = ThirdOctaveBands.toA(levels)
         val laeqBands = powerToDb(aBands.sumOf { dbToPower(it) })
-        assertTrue(abs(laeqBands - laeqRef) <= 0.5, "A-band sum $laeqBands vs LAeq $laeqRef")
+        assertTrue(abs(laeqBands - laeqRef) <= 0.5, "A-band sum $laeqBands vs analytic $laeqRef")
+
+        // Plan acceptance: A-band sum vs. the real LAeq of T02 filter + T03 accumulator.
+        val aw = designAWeighting(fs)
+        val acc = LevelAccumulator(fs.toDouble())
+        acc.push(aw.process(x))
+        val laeq = acc.laeq()
+        assertTrue(abs(laeqBands - laeq) <= 0.5, "A-band sum $laeqBands vs LAeq $laeq")
     }
 
     @Test

@@ -75,11 +75,61 @@ class MeasurementAnalyzerTest {
         assertEquals(-90.0, r.floorLaeqDbfs)
         assertEquals(r.laeqDbfs + 90.0, r.floorDeltaDb!!, 1e-9)
         // Unweighted level -40 dBFS, but the generator's pink slope extends down to ~0.02 Hz (about
-        // 20 octaves of equal energy), so the A-weighted LAeq lies several dB below (-46.5 observed).
-        assertTrue(r.laeqDbfs in -49.0..-44.0, "LAeq ${r.laeqDbfs}")
+        // 20 octaves of equal energy, only ~10 of them audible), so the A-weighted LAeq is ~6 dB lower.
+        // Independent oracle: per-bin power of the periodic segment times |H_A|^2 of the digital filter.
+        val seg = DoubleArray(1 shl 21) { x[it].toDouble() }
+        val (re, im) = de.sprobst.laermwerk.dsp.fft.Fft.realForward(seg)
+        val n = seg.size
+        var sumA = 0.0
+        for (k in 1..n / 2) {
+            val c = if (k == n / 2) 1.0 else 2.0
+            val h = aw.magnitude(k.toDouble() * fs / n, fs.toDouble())
+            sumA += c * (re[k] * re[k] + im[k] * im[k]) * h * h
+        }
+        val expected = 10.0 * kotlin.math.log10(sumA / (n.toDouble() * n))
+        assertEquals(expected, r.laeqDbfs, 0.1, "LAeq vs spectral oracle")
+        assertTrue(r.laeqDbfs in -47.0..-45.5, "LAeq ${r.laeqDbfs}")
         // Consistent with the sum of A-weighted bands.
         val aBandSum = 10.0 * kotlin.math.log10(ThirdOctaveBands.toA(r.spectrumZDbfs).sumOf { Math.pow(10.0, it / 10) })
         assertEquals(r.laeqDbfs, aBandSum, 0.5)
+    }
+
+    @Test
+    fun sineEndToEndAbsoluteLevels() {
+        // 1 kHz, A = 0.1 -> 20*lg(0.1/sqrt 2) = -23.01 dBFS; A-weighting is 0 dB at 1 kHz.
+        val s1k = TestSignals.sine(1000.0, fs.toDouble(), 30 * fs, 0.1)
+        val r = runFloat(FloatArray(s1k.size) { s1k[it].toFloat() }, SystemFloorRef(-90.0))
+        assertEquals(-23.01, r.laeqDbfs, 0.05)
+        assertEquals(-23.01, r.lafmaxDbfs, 0.05)
+        assertEquals(-23.01, r.l95Dbfs, 0.05)
+        assertEquals(-23.01, r.spectrumZDbfs[ThirdOctaveBands.indexOf(0)], 0.1)
+        val aSum = 10.0 * kotlin.math.log10(ThirdOctaveBands.toA(r.spectrumZDbfs).sumOf { Math.pow(10.0, it / 10) })
+        assertEquals(r.laeqDbfs, aSum, 0.1)
+
+        // 100 Hz through the 16-bit path: LAeq = -23.01 + A(100 Hz) (-19.15 dB).
+        val s100 = TestSignals.sine(100.0, fs.toDouble(), 30 * fs, 0.1)
+        val rs = runShort(ShortArray(s100.size) { (s100[it] * 32768.0).roundToInt().toShort() })
+        assertEquals(-23.01 + de.sprobst.laermwerk.dsp.filter.aWeightingDb(100.0), rs.laeqDbfs, 0.05)
+    }
+
+    @Test
+    fun nonFiniteSampleRejectsWithoutPoisoningResults() {
+        val x = pink120.copyOf(20 * fs)
+        x[fs / 2] = Float.NaN // inside the discard period
+        x[5 * fs] = Float.POSITIVE_INFINITY
+        val r = runFloat(x, SystemFloorRef(-90.0))
+        assertTrue(r.has(ValidityFlag.CAPTURE_ERROR))
+        assertTrue(r.isRejected)
+        assertTrue(r.laeqDbfs.isFinite(), "LAeq ${r.laeqDbfs}")
+        assertTrue(r.spectrumZDbfs.all { it.isFinite() })
+    }
+
+    @Test
+    fun digitalSilenceStatisticsAreNotNaN() {
+        val r = runFloat(FloatArray(5 * fs), SystemFloorRef(-90.0))
+        assertEquals(Double.NEGATIVE_INFINITY, r.laeqDbfs)
+        assertEquals(Double.NEGATIVE_INFINITY, r.l95Dbfs)
+        assertEquals(Double.NEGATIVE_INFINITY, r.l10Dbfs)
     }
 
     @Test

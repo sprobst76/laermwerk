@@ -42,6 +42,7 @@ class MeasurementAnalyzer(
     private var weighted = DoubleArray(0)
 
     private var clipped = false
+    private var nonFinite = false
     private var windowSamples = 0L
     private var zeroSamples = 0L
     private var nonIntegerSamples = 0L
@@ -68,7 +69,11 @@ class MeasurementAnalyzer(
         val from = windowStart(count)
         if (SignalGuards.isClippedFloat(samples, from, count)) clipped = true
         val buf = rawBuffer(count)
-        for (i in 0 until count) buf[i] = samples[i].toDouble()
+        for (i in 0 until count) {
+            val v = samples[i].toDouble()
+            // NaN/Inf would poison the IIR filter and Welch state for the rest of the measurement.
+            if (v.isFinite()) buf[i] = v else { buf[i] = 0.0; nonFinite = true }
+        }
         if (from < count) {
             var nonInt = 0
             for (i in from until count) {
@@ -140,6 +145,7 @@ class MeasurementAnalyzer(
         finished = true
         var flags = 0
         if (clipped) flags = flags or ValidityFlag.CLIPPED.mask
+        if (nonFinite) flags = flags or ValidityFlag.CAPTURE_ERROR.mask
         val zeroFraction = if (windowSamples == 0L) 0.0 else zeroSamples.toDouble() / windowSamples
         if (silent || zeroFraction > SignalGuards.ZERO_FRACTION_LIMIT) flags = flags or ValidityFlag.DIGITAL_SILENCE.mask
         if (levels.unstable()) flags = flags or ValidityFlag.UNSTABLE.mask

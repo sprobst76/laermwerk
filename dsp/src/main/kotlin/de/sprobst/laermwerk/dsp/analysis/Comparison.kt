@@ -64,10 +64,14 @@ fun audibility(deltaL: Double): Audibility = when {
 
 /**
  * Difference of two group means is "belastbar" only if |m1 − m2| ≥ 2·sqrt(s1²/n1 + s2²/n2) (≈ 95 %).
- * Requires n1, n2 ≥ 1.
+ * Requires n1, n2 ≥ 1. A group with n = 1 has no spread estimate ([stdDev] returns 0), so the result
+ * is then always false; a zero difference is never robust.
  */
 fun isRobust(m1: Double, s1: Double, n1: Int, m2: Double, s2: Double, n2: Int): Boolean {
     require(n1 >= 1 && n2 >= 1) { "n must be >= 1" }
+    if (n1 < 2 || n2 < 2) return false
+    val diff = abs(m1 - m2)
+    if (!(diff > 0.0)) return false
     val threshold = 2.0 * sqrt(s1 * s1 / n1 + s2 * s2 / n2)
-    return abs(m1 - m2) >= threshold
+    return diff >= threshold
 }

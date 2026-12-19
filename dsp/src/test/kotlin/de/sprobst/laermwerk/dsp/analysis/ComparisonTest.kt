@@ -91,8 +91,15 @@ class ComparisonTest {
     @Test
     fun zeroStdDevMakesAnyDifferenceRobust() {
         assertTrue(isRobust(40.0, 0.0, 3, 39.9, 0.0, 3))
-        // equal means with s = 0: |Δ| = 0 ≥ 0 -> robust by formula
-        assertTrue(isRobust(40.0, 0.0, 3, 40.0, 0.0, 3))
+        // equal means are never a robust difference, even with s = 0
+        assertFalse(isRobust(40.0, 0.0, 3, 40.0, 0.0, 3))
+    }
+
+    @Test
+    fun singleMeasurementGroupIsNeverRobust() {
+        // n = 1 has no spread estimate (stdDev = 0); must not count as "belastbar"
+        assertFalse(isRobust(50.0, stdDev(listOf(50.0)), 1, 40.0, stdDev(listOf(40.0)), 1))
+        assertFalse(isRobust(50.0, 0.0, 1, 40.0, 1.0, 5))
     }
 
     @Test

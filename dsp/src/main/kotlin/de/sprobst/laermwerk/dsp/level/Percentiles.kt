@@ -13,7 +13,11 @@ fun percentile(values: DoubleArray, p: Double): Double {
     val pos = p / 100.0 * (sorted.size - 1)
     val lo = floor(pos).toInt()
     val hi = minOf(lo + 1, sorted.size - 1)
-    return sorted[lo] + (pos - lo) * (sorted[hi] - sorted[lo])
+    val frac = pos - lo
+    // Avoid NaN from -Inf - -Inf or 0 * Inf (LAF of digital silence is -Infinity).
+    if (frac == 0.0 || sorted[lo] == sorted[hi]) return sorted[lo]
+    if (sorted[lo].isInfinite() || sorted[hi].isInfinite()) return if (frac < 0.5) sorted[lo] else sorted[hi]
+    return sorted[lo] + frac * (sorted[hi] - sorted[lo])
 }
 
 /** Statistical levels of a LAF series: Ln is the level exceeded n % of the time (= (100-n)-th percentile). */

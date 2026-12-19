@@ -6,7 +6,8 @@ package de.sprobst.laermwerk.dsp.analysis
  * Bit positions are persisted: never reorder or reuse them, only append.
  * [rejecting] flags make a measurement invalid; the others are warnings.
  *
- * Set by [MeasurementAnalyzer]: [CLIPPED], [DIGITAL_SILENCE], [NEAR_FLOOR], [NO_FLOOR_REFERENCE], [UNSTABLE].
+ * Set by [MeasurementAnalyzer]: [CLIPPED], [DIGITAL_SILENCE], [NEAR_FLOOR], [NO_FLOOR_REFERENCE], [UNSTABLE],
+ * and [CAPTURE_ERROR] for non-finite (NaN/Inf) float samples (anywhere, including the discard period).
  * Set by the app: [SILENCED], [OVERRUN], [CAPTURE_ERROR], [ABORTED], [HA_LEVEL_CHANGED], [HA_UNKNOWN],
  * [LEVEL_RECENTLY_CHANGED], [UNCALIBRATED].
  */
