@@ -1,7 +1,9 @@
 package de.sprobst.laermwerk.ui.nav
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -18,6 +20,7 @@ import de.sprobst.laermwerk.ui.home.HomeScreen
 import de.sprobst.laermwerk.ui.home.HomeViewModel
 import de.sprobst.laermwerk.ui.measure.MeasureSetupScreen
 import de.sprobst.laermwerk.ui.measure.MeasureSetupViewModel
+import de.sprobst.laermwerk.ui.settings.SettingsScreen
 
 /**
  * Navigation graph of the app. Screens owned by later tasks (T15 measuring/result, T16 loud mark,
@@ -44,6 +47,7 @@ fun AppNavHost(
                 onLoudMark = { navController.navigate(LoudMarkRoute) },
                 onCompare = { navController.navigate(CompareRoute) },
                 onOpenResult = { id -> navController.navigate(ResultRoute(id)) },
+                onSettings = { navController.navigate(SettingsRoute) },
             )
         }
 
@@ -76,7 +80,17 @@ fun AppNavHost(
             PlaceholderScreen(stringResource(R.string.nav_calibration)) { navController.popBackStack() }
         }
         composable<SettingsRoute> {
-            PlaceholderScreen(stringResource(R.string.nav_settings)) { navController.popBackStack() }
+            AppScaffold(
+                title = stringResource(R.string.nav_settings),
+                onBack = { navController.popBackStack() },
+            ) { padding ->
+                SettingsScreen(
+                    settingsRepository = container.settingsRepository,
+                    placeRepository = container.placeRepository,
+                    secretStore = container.secretStore,
+                    modifier = Modifier.padding(padding),
+                )
+            }
         }
         composable<HelpRoute> {
             PlaceholderScreen(stringResource(R.string.nav_help)) { navController.popBackStack() }

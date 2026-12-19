@@ -14,6 +14,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ fun HomeScreen(
     onLoudMark: () -> Unit,
     onCompare: () -> Unit,
     onOpenResult: (Long) -> Unit,
+    onSettings: () -> Unit,
 ) {
     val recent by viewModel.recent.collectAsState()
     AppScaffold(title = stringResource(R.string.app_name), onBack = null) { padding ->
@@ -55,6 +57,7 @@ fun HomeScreen(
                     Text(stringResource(R.string.home_compare))
                 }
             }
+            TextButton(onClick = onSettings) { Text(stringResource(R.string.nav_settings)) }
             Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium)
             if (recent.isEmpty()) {
                 Text(stringResource(R.string.home_recent_empty), style = MaterialTheme.typography.bodyMedium)

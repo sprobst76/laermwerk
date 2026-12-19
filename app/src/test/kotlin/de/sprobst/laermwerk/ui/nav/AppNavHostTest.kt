@@ -6,9 +6,14 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import de.sprobst.laermwerk.AppContainer
 import de.sprobst.laermwerk.data.LaermwerkDatabase
+import de.sprobst.laermwerk.data.SecretId
+import de.sprobst.laermwerk.data.SecretStore
+import de.sprobst.laermwerk.data.SettingsRepository
 import de.sprobst.laermwerk.ui.theme.LaermwerkTheme
+import java.io.File
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -30,11 +35,40 @@ class AppNavHostTest {
     @Before
     fun setUp() {
         db = LaermwerkDatabase.inMemory(RuntimeEnvironment.getApplication())
+        val settingsStore = PreferenceDataStoreFactory.create(
+            produceFile = { File.createTempFile("settings", ".preferences_pb") },
+        )
         composeRule.setContent {
             LaermwerkTheme {
-                AppNavHost(container = AppContainer(db))
+                AppNavHost(
+                    container = AppContainer(
+                        database = db,
+                        settingsRepository = SettingsRepository(settingsStore),
+                        secretStore = FakeSecretStore(),
+                    ),
+                )
             }
         }
+    }
+
+    /** Keeps secrets in memory; the Keystore is not available under Robolectric. */
+    private class FakeSecretStore : SecretStore {
+        private val values = mutableMapOf<SecretId, String>()
+        override suspend fun get(key: SecretId): String? = values[key]
+        override suspend fun set(key: SecretId, value: String) { values[key] = value }
+        override suspend fun clear(key: SecretId) { values.remove(key) }
+    }
+
+    @Test
+    fun homeToSettingsAndBack() {
+        composeRule.onNodeWithText("Einstellungen").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("Ort hinzufügen").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Ort hinzufügen").performScrollTo().assertIsDisplayed()
+
+        composeRule.onNodeWithText("Zurück").performClick()
+        composeRule.onNodeWithText("Letzte Messungen").assertIsDisplayed()
     }
 
     @After
