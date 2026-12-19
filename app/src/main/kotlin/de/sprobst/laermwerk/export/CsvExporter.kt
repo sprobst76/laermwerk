@@ -17,7 +17,7 @@ object CsvExporter {
     private const val NEWLINE = "\r\n"
 
     val MEASUREMENT_HEADER: List<String> = listOf(
-        "id", "status", "startedAt", "endedAt", "durationS", "placeId", "positionNote",
+        "id", "status", "purpose", "startedAt", "endedAt", "durationS", "placeId", "placeName", "positionNote",
         "levelChosen", "haStatus", "haLevelStart", "haLevelEnd", "relVentStart", "relVentEnd",
         "bypassStart", "bypassEnd", "haLevelLastChanged", "laeqDbfs", "lafmaxDbfs", "lafminDbfs",
         "l10Dbfs", "l90Dbfs", "l95Dbfs", "calibrationOffsetDb", "calibrationId", "spectrumZJson",
@@ -27,14 +27,21 @@ object CsvExporter {
     )
 
     val LOUD_MARK_HEADER: List<String> = listOf(
-        "id", "at", "placeId", "rating", "haStatus", "haLevel", "relVent", "bypass", "note",
+        "id", "at", "placeId", "placeName", "rating", "haStatus", "haLevel", "relVent", "bypass", "note",
     )
 
-    fun measurements(rows: List<Measurement>, zone: ZoneId = ZoneId.systemDefault()): String =
-        document(MEASUREMENT_HEADER, rows.map { measurementRow(it, zone) })
+    /** [placeNames] maps place id to display name; ids missing from it (or deleted places) yield an empty cell. */
+    fun measurements(
+        rows: List<Measurement>,
+        zone: ZoneId = ZoneId.systemDefault(),
+        placeNames: Map<Long, String> = emptyMap(),
+    ): String = document(MEASUREMENT_HEADER, rows.map { measurementRow(it, zone, placeNames) })
 
-    fun loudMarks(rows: List<LoudMark>, zone: ZoneId = ZoneId.systemDefault()): String =
-        document(LOUD_MARK_HEADER, rows.map { loudMarkRow(it, zone) })
+    fun loudMarks(
+        rows: List<LoudMark>,
+        zone: ZoneId = ZoneId.systemDefault(),
+        placeNames: Map<Long, String> = emptyMap(),
+    ): String = document(LOUD_MARK_HEADER, rows.map { loudMarkRow(it, zone, placeNames) })
 
     private fun document(header: List<String>, rows: List<List<String>>): String = buildString {
         append(BOM)
@@ -48,13 +55,15 @@ object CsvExporter {
 
     private const val SEPARATOR = ";"
 
-    private fun measurementRow(m: Measurement, zone: ZoneId): List<String> = listOf(
+    private fun measurementRow(m: Measurement, zone: ZoneId, placeNames: Map<Long, String>): List<String> = listOf(
         m.id.toString(),
         m.status.name,
+        m.purpose.name,
         time(m.startedAt, zone),
         time(m.endedAt, zone),
         num(m.durationS),
         m.placeId.toString(),
+        placeNames[m.placeId].orEmpty(),
         plain(m.positionNote),
         m.levelChosen.name,
         m.haStatus.name,
@@ -90,10 +99,11 @@ object CsvExporter {
         plain(m.note),
     )
 
-    private fun loudMarkRow(l: LoudMark, zone: ZoneId): List<String> = listOf(
+    private fun loudMarkRow(l: LoudMark, zone: ZoneId, placeNames: Map<Long, String>): List<String> = listOf(
         l.id.toString(),
         time(l.at, zone),
         plain(l.placeId),
+        l.placeId?.let { placeNames[it] }.orEmpty(),
         plain(l.rating),
         l.haStatus.name,
         plain(l.haLevel),

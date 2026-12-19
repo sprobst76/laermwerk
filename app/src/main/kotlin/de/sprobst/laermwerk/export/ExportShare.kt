@@ -59,19 +59,36 @@ object ExportShare {
         context: Context,
         measurements: List<Measurement>,
         loudMarks: List<LoudMark>,
+        placeNames: Map<Long, String> = emptyMap(),
         nowMillis: Long = System.currentTimeMillis(),
         zone: ZoneId = ZoneId.systemDefault(),
     ): Intent {
         File(context.cacheDir, EXPORT_DIR).listFiles()?.forEach { it.delete() }
         val stamp = FILE_STAMP.format(Instant.ofEpochMilli(nowMillis).atZone(zone))
         val files = listOf(
-            writeFile(context, "laermwerk-messungen-$stamp.csv", CsvExporter.measurements(measurements, zone)),
-            writeFile(context, "laermwerk-markierungen-$stamp.csv", CsvExporter.loudMarks(loudMarks, zone)),
-            writeFile(context, "laermwerk-$stamp.json", JsonExporter.export(measurements, loudMarks, zone, nowMillis)),
+            writeFile(context, "laermwerk-messungen-$stamp.csv", CsvExporter.measurements(measurements, zone, placeNames)),
+            writeFile(context, "laermwerk-markierungen-$stamp.csv", CsvExporter.loudMarks(loudMarks, zone, placeNames)),
+            writeFile(
+                context,
+                "laermwerk-$stamp.json",
+                JsonExporter.export(
+                    measurements = measurements,
+                    loudMarks = loudMarks,
+                    appVersion = appVersionName(context),
+                    zone = zone,
+                    exportedAtMillis = nowMillis,
+                    placeNames = placeNames,
+                ),
+            ),
         )
         return shareIntent(context, files)
     }
 
+    private fun appVersionName(context: Context): String =
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+            .getOrNull() ?: "unknown"
+
+    /** File stamp `yyyyMMdd-HHmmss` contains the date (e.g. `laermwerk-messungen-20261219-210405.csv`). */
     private val FILE_STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT)
 
     internal fun mimeFor(file: File): String = when (file.extension.lowercase()) {

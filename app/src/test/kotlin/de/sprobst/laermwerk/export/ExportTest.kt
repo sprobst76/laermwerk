@@ -5,6 +5,7 @@ import android.net.Uri
 import de.sprobst.laermwerk.data.HaStatus
 import de.sprobst.laermwerk.data.LoudMark
 import de.sprobst.laermwerk.data.Measurement
+import de.sprobst.laermwerk.data.MeasurementPurpose
 import de.sprobst.laermwerk.data.MeasurementStatus
 import de.sprobst.laermwerk.data.NoiseLevel
 import kotlinx.serialization.json.JsonArray
@@ -23,9 +24,12 @@ import java.time.ZoneId
 @Config(sdk = [35])
 class ExportTest {
     private val berlin = ZoneId.of("Europe/Berlin")
+    private val livingRoom = mapOf(2L to "Wohnzimmer")
 
     private fun measurement(
         id: Long = 1,
+        placeId: Long = 2,
+        purpose: MeasurementPurpose = MeasurementPurpose.NORMAL,
         note: String? = null,
         spectrum: String = "[-30.5,-28.0,-25.25]",
     ) = Measurement(
@@ -34,7 +38,7 @@ class ExportTest {
         startedAt = 0L,
         endedAt = 60_000L,
         durationS = 60.0,
-        placeId = 2,
+        placeId = placeId,
         positionNote = null,
         levelChosen = NoiseLevel.REDUCED,
         haStatus = HaStatus.OK,
@@ -68,12 +72,13 @@ class ExportTest {
         deviceModel = "motorola defy",
         appVersion = "0.1.0",
         note = note,
+        purpose = purpose,
     )
 
-    private fun loudMark(id: Long = 1, note: String? = null) = LoudMark(
+    private fun loudMark(id: Long = 1, placeId: Long? = null, note: String? = null) = LoudMark(
         id = id,
         at = 1_000L,
-        placeId = null,
+        placeId = placeId,
         rating = 4,
         haStatus = HaStatus.UNREACHABLE,
         haLevel = null,
@@ -82,6 +87,12 @@ class ExportTest {
         note = note,
     )
 
+    /** The single data row (line 2) of a CSV document, after the BOM. */
+    private fun dataRow(csv: String): String = csv.removePrefix(CsvExporter.BOM).lineSequence().drop(1).first()
+
+    /** Maps header names to the cells of one row; CSV cells here never contain quoted separators. */
+    private fun columns(header: List<String>, row: String): Map<String, String> = header.zip(row.split(";")).toMap()
+
     @Test
     fun csvStartsWithBomAndExactHeader() {
         val csv = CsvExporter.measurements(listOf(measurement()), berlin)
@@ -89,24 +100,45 @@ class ExportTest {
         val header = csv.removePrefix(CsvExporter.BOM).lineSequence().first()
         assertEquals(CsvExporter.MEASUREMENT_HEADER.joinToString(";"), header)
         assertEquals(
-            "id;status;startedAt;endedAt;durationS;placeId;positionNote;levelChosen;haStatus;haLevelStart;" +
-                "haLevelEnd;relVentStart;relVentEnd;bypassStart;bypassEnd;haLevelLastChanged;laeqDbfs;lafmaxDbfs;" +
-                "lafminDbfs;l10Dbfs;l90Dbfs;l95Dbfs;calibrationOffsetDb;calibrationId;spectrumZJson;blockLeqJson;" +
-                "peakHz;peakProminenceDb;tonalBandsJson;floorLaeqDbfs;flags;audioSource;sampleRate;encoding;" +
-                "effectiveBits;effectsJson;deviceModel;appVersion;note",
+            "id;status;purpose;startedAt;endedAt;durationS;placeId;placeName;positionNote;levelChosen;" +
+                "haStatus;haLevelStart;haLevelEnd;relVentStart;relVentEnd;bypassStart;bypassEnd;" +
+                "haLevelLastChanged;laeqDbfs;lafmaxDbfs;lafminDbfs;l10Dbfs;l90Dbfs;l95Dbfs;calibrationOffsetDb;" +
+                "calibrationId;spectrumZJson;blockLeqJson;peakHz;peakProminenceDb;tonalBandsJson;floorLaeqDbfs;" +
+                "flags;audioSource;sampleRate;encoding;effectiveBits;effectsJson;deviceModel;appVersion;note",
             header,
         )
     }
 
     @Test
     fun csvUsesDecimalCommaAndIsoTimestamps() {
-        val row = CsvExporter.measurements(listOf(measurement()), berlin).lineSequence().drop(1).first()
-        val cells = row.split(";")
-        assertEquals("1970-01-01T01:00:00+01:00", cells[2])
-        assertEquals("1970-01-01T01:01:00+01:00", cells[3])
-        assertEquals("60", cells[4])
-        assertEquals("-23,01", cells[16]) // laeqDbfs
-        assertEquals("[-30.5,-28.0,-25.25]", cells[24]) // spectrumZJson, JSON array kept verbatim
+        val c = columns(CsvExporter.MEASUREMENT_HEADER, dataRow(CsvExporter.measurements(listOf(measurement()), berlin)))
+        assertEquals("1970-01-01T01:00:00+01:00", c["startedAt"])
+        assertEquals("1970-01-01T01:01:00+01:00", c["endedAt"])
+        assertEquals("60", c["durationS"])
+        assertEquals("-23,01", c["laeqDbfs"])
+        assertEquals("[-30.5,-28.0,-25.25]", c["spectrumZJson"]) // JSON array kept verbatim
+    }
+
+    @Test
+    fun csvResolvesPlaceNameAndWritesPurpose() {
+        val csv = CsvExporter.measurements(
+            listOf(measurement(purpose = MeasurementPurpose.FLOOR)), berlin, livingRoom,
+        )
+        val c = columns(CsvExporter.MEASUREMENT_HEADER, dataRow(csv))
+        assertEquals("2", c["placeId"])
+        assertEquals("Wohnzimmer", c["placeName"])
+        assertEquals("FLOOR", c["purpose"])
+        assertEquals("SAVED", c["status"])
+    }
+
+    @Test
+    fun csvUnknownPlaceIdYieldsEmptyPlaceName() {
+        val measurementRow = dataRow(CsvExporter.measurements(listOf(measurement(placeId = 99)), berlin, livingRoom))
+        assertEquals("", columns(CsvExporter.MEASUREMENT_HEADER, measurementRow)["placeName"])
+        assertEquals("99", columns(CsvExporter.MEASUREMENT_HEADER, measurementRow)["placeId"])
+
+        val markRow = dataRow(CsvExporter.loudMarks(listOf(loudMark(placeId = 99)), berlin, livingRoom))
+        assertEquals("", columns(CsvExporter.LOUD_MARK_HEADER, markRow)["placeName"])
     }
 
     @Test
@@ -121,9 +153,17 @@ class ExportTest {
     fun csvLoudMarksAreASeparateDocument() {
         val csv = CsvExporter.loudMarks(listOf(loudMark()), berlin)
         val lines = csv.removePrefix(CsvExporter.BOM).lines().filter { it.isNotEmpty() }
-        assertEquals("id;at;placeId;rating;haStatus;haLevel;relVent;bypass;note", lines[0])
-        assertEquals("1;1970-01-01T01:00:01+01:00;;4;UNREACHABLE;;0,25;true;", lines[1])
+        assertEquals("id;at;placeId;placeName;rating;haStatus;haLevel;relVent;bypass;note", lines[0])
+        assertEquals("1;1970-01-01T01:00:01+01:00;;;4;UNREACHABLE;;0,25;true;", lines[1])
         assertEquals(2, lines.size)
+    }
+
+    @Test
+    fun csvLoudMarkResolvesPlaceName() {
+        val row = dataRow(CsvExporter.loudMarks(listOf(loudMark(placeId = 2)), berlin, livingRoom))
+        val c = columns(CsvExporter.LOUD_MARK_HEADER, row)
+        assertEquals("2", c["placeId"])
+        assertEquals("Wohnzimmer", c["placeName"])
     }
 
     @Test
@@ -135,28 +175,46 @@ class ExportTest {
     }
 
     @Test
-    fun jsonRoundtripKeepsFieldsAndStructuredArrays() {
+    fun jsonRoundtripKeepsFieldsExportInfoAndStructuredArrays() {
         val text = JsonExporter.export(
-            measurements = listOf(measurement(note = "ok"), measurement(id = 2, spectrum = "[]")),
-            loudMarks = listOf(loudMark(note = null)),
+            measurements = listOf(
+                measurement(note = "ok", purpose = MeasurementPurpose.CALIBRATION),
+                measurement(id = 2, spectrum = "[]"),
+                measurement(id = 3, placeId = 99),
+            ),
+            loudMarks = listOf(loudMark(note = null), loudMark(id = 2, placeId = 2)),
+            appVersion = "0.1.0",
             zone = berlin,
             exportedAtMillis = 0L,
+            placeNames = livingRoom,
         )
+        assertTrue(text.contains("\"formatVersion\": 1"))
         val doc = JsonExporter.parse(text)
 
-        assertEquals(JsonExporter.SCHEMA_VERSION, doc.schemaVersion)
-        assertEquals("1970-01-01T01:00:00+01:00", doc.exportedAt)
-        assertEquals(2, doc.measurements.size)
+        assertEquals(JsonExporter.FORMAT_VERSION, doc.exportInfo.formatVersion)
+        assertEquals(1, doc.exportInfo.formatVersion)
+        assertEquals("0.1.0", doc.exportInfo.appVersion)
+        assertEquals("1970-01-01T01:00:00+01:00", doc.exportInfo.exportedAt)
+        assertTrue(doc.exportInfo.note.contains("DRAFT"))
+        assertTrue(doc.exportInfo.note.contains("calibrationOffsetDb"))
+        assertEquals(3, doc.measurements.size)
         val first = doc.measurements[0]
         assertEquals("SAVED", first.status)
+        assertEquals("CALIBRATION", first.purpose)
+        assertEquals("Wohnzimmer", first.placeName)
         assertEquals("ok", first.note)
         assertEquals(-23.01, first.laeqDbfs!!, 0.0)
         assertEquals(3, (first.spectrumZ as JsonArray).size)
         assertTrue(doc.measurements[1].spectrumZ is JsonArray)
         assertEquals(0, (doc.measurements[1].spectrumZ as JsonArray).size)
-        assertEquals("UNREACHABLE", doc.loudMarks.single().haStatus)
-        assertNull(doc.loudMarks.single().note)
-        assertEquals(true, doc.loudMarks.single().bypass)
+        assertEquals("NORMAL", doc.measurements[1].purpose)
+        assertNull(doc.measurements[2].placeName) // unknown place id
+        assertEquals(2, doc.loudMarks.size)
+        assertNull(doc.loudMarks[0].placeName) // no place set
+        assertEquals("Wohnzimmer", doc.loudMarks[1].placeName)
+        assertEquals("UNREACHABLE", doc.loudMarks[0].haStatus)
+        assertNull(doc.loudMarks[0].note)
+        assertEquals(true, doc.loudMarks[0].bypass)
     }
 
     @Test
@@ -184,7 +242,7 @@ class ExportTest {
 
         // Complete export as wired to the home screen: two CSV documents plus JSON, old files removed.
         val all = ExportShare.exportAll(
-            context, listOf(measurement()), listOf(loudMark()),
+            context, listOf(measurement()), listOf(loudMark()), livingRoom,
             nowMillis = 1_766_170_800_000L, zone = ZoneId.of("Europe/Berlin"),
         )
         assertEquals(Intent.ACTION_SEND_MULTIPLE, all.action)
@@ -198,5 +256,8 @@ class ExportTest {
         val json2 = JsonExporter.parse(java.io.File(dir, "laermwerk-20251219-200000.json").readText())
         assertEquals(1, json2.measurements.size)
         assertEquals(1, json2.loudMarks.size)
+        assertEquals("Wohnzimmer", json2.measurements.single().placeName)
+        assertEquals("NORMAL", json2.measurements.single().purpose)
+        assertEquals(JsonExporter.FORMAT_VERSION, json2.exportInfo.formatVersion)
     }
 }

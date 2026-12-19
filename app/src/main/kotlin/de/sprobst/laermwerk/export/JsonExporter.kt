@@ -14,7 +14,13 @@ private fun Double.finiteOrNull(): Double? = takeIf { it.isFinite() }
  * are embedded as real JSON structures, not as strings. Timestamps are ISO-8601 with offset.
  */
 object JsonExporter {
-    const val SCHEMA_VERSION = 1
+    /** Version of the JSON layout; bump on any breaking change. */
+    const val FORMAT_VERSION = 1
+
+    /** Shipped in `exportInfo.note` so the file explains its own semantics. */
+    const val EXPORT_NOTE =
+        "status DRAFT = unbestätigter Entwurf, SAVED = bestätigt. " +
+            "Pegel mit Suffix Dbfs sind rohe Werte ohne Kalibrieroffset; der Offset steht separat in calibrationOffsetDb."
 
     private val json = Json {
         prettyPrint = true
@@ -24,27 +30,35 @@ object JsonExporter {
     fun export(
         measurements: List<Measurement>,
         loudMarks: List<LoudMark>,
+        appVersion: String,
         zone: ZoneId = ZoneId.systemDefault(),
         exportedAtMillis: Long = System.currentTimeMillis(),
+        placeNames: Map<Long, String> = emptyMap(),
     ): String {
         val document = ExportDocument(
-            schemaVersion = SCHEMA_VERSION,
-            exportedAt = isoTime(exportedAtMillis, zone),
-            measurements = measurements.map { it.toDto(zone) },
-            loudMarks = loudMarks.map { it.toDto(zone) },
+            exportInfo = ExportInfo(
+                appVersion = appVersion,
+                exportedAt = isoTime(exportedAtMillis, zone),
+                formatVersion = FORMAT_VERSION,
+                note = EXPORT_NOTE,
+            ),
+            measurements = measurements.map { it.toDto(zone, placeNames) },
+            loudMarks = loudMarks.map { it.toDto(zone, placeNames) },
         )
         return json.encodeToString(ExportDocument.serializer(), document)
     }
 
     fun parse(text: String): ExportDocument = json.decodeFromString(ExportDocument.serializer(), text)
 
-    private fun Measurement.toDto(zone: ZoneId) = MeasurementDto(
+    private fun Measurement.toDto(zone: ZoneId, placeNames: Map<Long, String>) = MeasurementDto(
         id = id,
         status = status.name,
+        purpose = purpose.name,
         startedAt = isoTime(startedAt, zone),
         endedAt = isoTime(endedAt, zone),
         durationS = durationS.finiteOrNull(),
         placeId = placeId,
+        placeName = placeNames[placeId],
         positionNote = positionNote,
         levelChosen = levelChosen.name,
         haStatus = haStatus.name,
@@ -80,10 +94,11 @@ object JsonExporter {
         note = note,
     )
 
-    private fun LoudMark.toDto(zone: ZoneId) = LoudMarkDto(
+    private fun LoudMark.toDto(zone: ZoneId, placeNames: Map<Long, String>) = LoudMarkDto(
         id = id,
         at = isoTime(at, zone),
         placeId = placeId,
+        placeName = placeId?.let { placeNames[it] },
         rating = rating,
         haStatus = haStatus.name,
         haLevel = haLevel,
@@ -95,20 +110,33 @@ object JsonExporter {
 
 @Serializable
 data class ExportDocument(
-    val schemaVersion: Int,
-    val exportedAt: String,
+    val exportInfo: ExportInfo,
     val measurements: List<MeasurementDto>,
     val loudMarks: List<LoudMarkDto>,
 )
 
 @Serializable
+data class ExportInfo(
+    val appVersion: String,
+    /** ISO-8601 with offset, local zone at export time. */
+    val exportedAt: String,
+    val formatVersion: Int,
+    val note: String,
+)
+
+@Serializable
 data class MeasurementDto(
     val id: Long,
+    /** DRAFT = unconfirmed, SAVED = confirmed. */
     val status: String,
+    /** NORMAL, FLOOR (quiet reference) or CALIBRATION (pink noise). */
+    val purpose: String,
     val startedAt: String,
     val endedAt: String,
     val durationS: Double?,
     val placeId: Long,
+    /** Null if the place no longer exists. */
+    val placeName: String?,
     val positionNote: String?,
     val levelChosen: String,
     val haStatus: String,
@@ -150,6 +178,8 @@ data class LoudMarkDto(
     val id: Long,
     val at: String,
     val placeId: Long?,
+    /** Null if no place is set or the place no longer exists. */
+    val placeName: String?,
     val rating: Int?,
     val haStatus: String,
     val haLevel: String?,

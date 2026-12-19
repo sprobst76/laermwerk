@@ -329,7 +329,8 @@ private fun exportAll(container: AppContainer, context: Context, scope: Coroutin
         val intent = runCatching {
             val measurements = container.measurementRepository.observeMeasurements().first()
             val marks = container.loudMarkRepository.observeAll().first()
-            withContext(Dispatchers.IO) { ExportShare.exportAll(context, measurements, marks) }
+            val placeNames = container.placeRepository.observeAll().first().associate { it.id to it.name }
+            withContext(Dispatchers.IO) { ExportShare.exportAll(context, measurements, marks, placeNames) }
         }.getOrNull()
         withContext(Dispatchers.Main) {
             if (intent == null) {
