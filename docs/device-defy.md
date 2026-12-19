@@ -102,4 +102,13 @@ Only the framework state and formats are established, not the signal path behavi
 - "In Downloads speichern": toast "3 Dateien in Download/Laermwerk gespeichert"; files on device:
   `laermwerk-<ts>.json`, `laermwerk-messungen-<ts>.csv`, `laermwerk-markierungen-<ts>.csv`. CSV has `purpose`,
   `placeName`; JSON has `exportInfo` (appVersion 0.1.0). Result: **passed**.
-- Note: from now on the installed app is CI-signed; future CI releases update in place, local debug builds do not.
+- Note (corrected below): CI-signed APKs do NOT update each other in place, see v0.1.1.
+
+## Release v0.1.1 on the Defy (2026-12-19)
+
+- `adb install -r` of v0.1.1 failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`: the runner generates a new debug keystore per
+  run, so every CI APK has its own signature. Same procedure as for v0.1.0 (backup via `run-as tar`, uninstall, install,
+  restore); data intact.
+- One-tap "Zu laut" on Home (R2 L1): toast shown, mark appears at once as "ohne Ort"; tapping the entry opens the dialog,
+  Schlafzimmer + rating 3 saved, timestamp unchanged. Result: **passed**. The test mark (20:52) remains in the app data.
+- Lasting fix: a fixed signing keystore as GitHub secret (see `docs/RELEASE.md`); needs Stefan's decision.
