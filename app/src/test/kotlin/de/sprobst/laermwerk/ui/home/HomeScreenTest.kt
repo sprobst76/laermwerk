@@ -40,10 +40,11 @@ class HomeScreenTest {
             repo.markSaved(cal)
             repo.markSaved(rel)
         }
+        val vm = HomeViewModel(repo, PlaceRepository(db))
         composeRule.setContent {
             LaermwerkTheme {
                 HomeScreen(
-                    viewModel = HomeViewModel(repo, PlaceRepository(db)),
+                    viewModel = vm,
                     onMeasure = {}, onLoudMark = {}, onCompare = {}, onOpenResult = {},
                     onSettings = {}, onHelp = {},
                 )
@@ -59,10 +60,11 @@ class HomeScreenTest {
     @Test
     fun exportButtonTriggersExport() {
         var exports = 0
+        val vm = HomeViewModel(MeasurementRepository(db), PlaceRepository(db))
         composeRule.setContent {
             LaermwerkTheme {
                 HomeScreen(
-                    viewModel = HomeViewModel(MeasurementRepository(db), PlaceRepository(db)),
+                    viewModel = vm,
                     onMeasure = {}, onLoudMark = {}, onCompare = {}, onOpenResult = {},
                     onSettings = {}, onHelp = {}, onExport = { exports++ },
                 )
