@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.sprobst.laermwerk.R
+import de.sprobst.laermwerk.ui.measure.ResultModel
 import de.sprobst.laermwerk.ui.nav.AppScaffold
 import java.time.Instant
 import java.time.ZoneId
@@ -82,10 +83,14 @@ fun HomeScreen(
                         ) {
                             Text(
                                 stringResource(
-                                    R.string.home_recent_item,
+                                    if (item.calibrationOffsetDb != null) {
+                                        R.string.home_recent_item
+                                    } else {
+                                        R.string.home_recent_item_relative
+                                    },
                                     DATE_FORMAT.format(Instant.ofEpochMilli(item.startedAt).atZone(ZoneId.systemDefault())),
                                     item.placeName,
-                                    item.laeqDbfs,
+                                    ResultModel.formatLevel(item.laeqDbfs, item.calibrationOffsetDb),
                                 ),
                                 style = MaterialTheme.typography.bodyLarge,
                             )

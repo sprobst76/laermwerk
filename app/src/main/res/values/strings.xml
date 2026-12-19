@@ -22,7 +22,8 @@
     <string name="export_failed">Export fehlgeschlagen.</string>
     <string name="home_recent">Letzte Messungen</string>
     <string name="home_recent_empty">Noch keine Messungen.</string>
-    <string name="home_recent_item">%1$s, %2$s: LAeq %3$.1f dBFS</string>
+    <string name="home_recent_item">%1$s, %2$s: LAeq %3$s dB(A)</string>
+    <string name="home_recent_item_relative">%1$s, %2$s: LAeq %3$s dB(A) relativ</string>
 
     <string name="setup_title">Messung vorbereiten</string>
     <string name="setup_place">Ort</string>

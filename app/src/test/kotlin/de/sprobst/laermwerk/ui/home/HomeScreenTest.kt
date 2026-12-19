@@ -1,7 +1,9 @@
 package de.sprobst.laermwerk.ui.home
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import de.sprobst.laermwerk.ui.measure.TestMeasurements
 import androidx.compose.ui.test.performClick
 import de.sprobst.laermwerk.data.LaermwerkDatabase
 import de.sprobst.laermwerk.data.MeasurementRepository
@@ -27,6 +29,31 @@ class HomeScreenTest {
 
     @After
     fun tearDown() = db.close()
+
+    /** Plan C12/E4: the list shows raw dBFS + offset, labelled "relativ" without calibration. */
+    @Test
+    fun recentListAppliesCalibrationOffsetAndRelativeLabel() {
+        val repo = MeasurementRepository(db)
+        kotlinx.coroutines.runBlocking {
+            val cal = repo.insertDraft(TestMeasurements.measurement(laeqDbfs = -60.0, calibrationOffsetDb = 95.0))
+            val rel = repo.insertDraft(TestMeasurements.measurement(laeqDbfs = -50.0).copy(startedAt = 1_000L))
+            repo.markSaved(cal)
+            repo.markSaved(rel)
+        }
+        composeRule.setContent {
+            LaermwerkTheme {
+                HomeScreen(
+                    viewModel = HomeViewModel(repo, PlaceRepository(db)),
+                    onMeasure = {}, onLoudMark = {}, onCompare = {}, onOpenResult = {},
+                    onSettings = {}, onHelp = {},
+                )
+            }
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("LAeq 35,0 dB(A)", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("LAeq -50,0 dB(A) relativ", substring = true).assertExists()
+    }
 
     /** Spec 3.4: CSV/JSON export must be reachable from the UI (ExportShare.exportAll is tested in ExportTest). */
     @Test

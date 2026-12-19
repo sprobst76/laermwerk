@@ -17,6 +17,8 @@ data class RecentMeasurement(
     val startedAt: Long,
     val placeName: String,
     val laeqDbfs: Double,
+    /** Null = uncalibrated: the value is shown as "dB(A) relativ" (plan C12). */
+    val calibrationOffsetDb: Double? = null,
 )
 
 class HomeViewModel(
@@ -36,7 +38,7 @@ class HomeViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     private fun Measurement.toRecent(names: Map<Long, String>) =
-        RecentMeasurement(id, startedAt, names[placeId].orEmpty(), laeqDbfs)
+        RecentMeasurement(id, startedAt, names[placeId].orEmpty(), laeqDbfs, calibrationOffsetDb)
 
     companion object {
         const val RECENT_LIMIT = 5
