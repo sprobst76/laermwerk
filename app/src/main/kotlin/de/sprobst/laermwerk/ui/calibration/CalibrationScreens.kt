@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.data.CalibrationMethod
 import de.sprobst.laermwerk.data.Measurement
-import de.sprobst.laermwerk.service.MeasurementPurpose
+import de.sprobst.laermwerk.data.MeasurementPurpose
 import de.sprobst.laermwerk.ui.help.helpTextRes
 import de.sprobst.laermwerk.ui.measure.ResultModel
 import de.sprobst.laermwerk.ui.nav.AppScaffold

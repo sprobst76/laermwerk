@@ -2,7 +2,7 @@ package de.sprobst.laermwerk.ui.calibration
 
 import de.sprobst.laermwerk.data.CalibrationMethod
 import de.sprobst.laermwerk.data.Measurement
-import de.sprobst.laermwerk.service.MeasurementPurpose
+import de.sprobst.laermwerk.data.MeasurementPurpose
 import de.sprobst.laermwerk.service.MeasurementRequest
 import de.sprobst.laermwerk.data.NoiseLevel
 import java.util.Locale

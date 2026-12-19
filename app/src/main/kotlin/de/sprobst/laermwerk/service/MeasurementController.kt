@@ -290,6 +290,7 @@ class MeasurementController(
             deviceModel = deviceInfo.model,
             appVersion = deviceInfo.appVersion,
             note = req.note,
+            purpose = req.purpose,
         )
     }
 

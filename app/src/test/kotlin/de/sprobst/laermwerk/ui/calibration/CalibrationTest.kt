@@ -15,7 +15,7 @@ import de.sprobst.laermwerk.data.LaermwerkDatabase
 import de.sprobst.laermwerk.data.MeasurementRepository
 import de.sprobst.laermwerk.data.SystemFloorRepository
 import de.sprobst.laermwerk.dsp.analysis.ValidityFlag
-import de.sprobst.laermwerk.service.MeasurementPurpose
+import de.sprobst.laermwerk.data.MeasurementPurpose
 import de.sprobst.laermwerk.service.MeasurementRequest
 import de.sprobst.laermwerk.ui.measure.ResultContent
 import de.sprobst.laermwerk.ui.measure.TestMeasurements

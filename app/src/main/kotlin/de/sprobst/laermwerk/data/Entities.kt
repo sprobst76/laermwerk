@@ -1,5 +1,6 @@
 package de.sprobst.laermwerk.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -63,6 +64,8 @@ data class Measurement(
     val deviceModel: String,
     val appVersion: String,
     val note: String?,
+    /** Why this was measured; rows from before schema v2 default to NORMAL (R2 M1). */
+    @ColumnInfo(defaultValue = "NORMAL") val purpose: MeasurementPurpose = MeasurementPurpose.NORMAL,
 )
 
 @Entity(

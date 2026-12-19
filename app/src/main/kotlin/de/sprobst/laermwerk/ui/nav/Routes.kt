@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 @Serializable object CompareRoute
 @Serializable object LoudMarkRoute
 @Serializable object CalibrationRoute
-@Serializable data class CalibrationResultRoute(val id: Long, val purpose: de.sprobst.laermwerk.service.MeasurementPurpose)
+@Serializable data class CalibrationResultRoute(val id: Long, val purpose: de.sprobst.laermwerk.data.MeasurementPurpose)
 @Serializable object SettingsRoute
 @Serializable object HelpRoute
 

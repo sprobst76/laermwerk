@@ -2,13 +2,10 @@ package de.sprobst.laermwerk.service
 
 import de.sprobst.laermwerk.data.AppSettings
 import de.sprobst.laermwerk.data.HaStatus
+import de.sprobst.laermwerk.data.MeasurementPurpose
 import de.sprobst.laermwerk.data.NoiseLevel
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-
-/** What a measurement is for; non-NORMAL ones end in the calibration flow instead of the result screen. */
-@Serializable
-enum class MeasurementPurpose { NORMAL, FLOOR, CALIBRATION }
 
 /** What the user asked for when tapping "Messung starten" (plan 2.6). */
 @Serializable

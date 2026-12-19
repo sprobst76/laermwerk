@@ -39,6 +39,10 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+
+    // Exported Room schemas feed MigrationTestHelper in Robolectric unit tests (debug builds only,
+    // release APKs do not ship them).
+    sourceSets.getByName("debug").assets.directories.add("$projectDir/schemas")
 }
 
 dependencies {
@@ -58,6 +62,7 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.junit4)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.ext.junit)

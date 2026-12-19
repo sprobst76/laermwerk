@@ -11,3 +11,10 @@ enum class NoiseLevel { OFF, REDUCED, NORMAL, PARTY }
 
 /** How a calibration offset was determined (plan 2.5, T17). */
 enum class CalibrationMethod { CLASS2_METER, REFERENCE_APP }
+
+/**
+ * What a measurement is for (plan 2.5, R2 M1). Non-NORMAL ones end in the calibration flow instead of
+ * the result screen. Rows written before schema version 2 count as NORMAL.
+ */
+@kotlinx.serialization.Serializable
+enum class MeasurementPurpose { NORMAL, FLOOR, CALIBRATION }

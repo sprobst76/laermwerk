@@ -1,0 +1,568 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "d352af38d7393aa8528ea673d462962a",
+    "entities": [
+      {
+        "tableName": "measurement",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `status` TEXT NOT NULL, `startedAt` INTEGER NOT NULL, `endedAt` INTEGER NOT NULL, `durationS` REAL NOT NULL, `placeId` INTEGER NOT NULL, `positionNote` TEXT, `levelChosen` TEXT NOT NULL, `haStatus` TEXT NOT NULL, `haLevelStart` TEXT, `haLevelEnd` TEXT, `relVentStart` REAL, `relVentEnd` REAL, `bypassStart` INTEGER, `bypassEnd` INTEGER, `haLevelLastChanged` INTEGER, `laeqDbfs` REAL NOT NULL, `lafmaxDbfs` REAL NOT NULL, `lafminDbfs` REAL NOT NULL, `l10Dbfs` REAL NOT NULL, `l90Dbfs` REAL NOT NULL, `l95Dbfs` REAL NOT NULL, `calibrationOffsetDb` REAL, `calibrationId` INTEGER, `spectrumZJson` TEXT NOT NULL, `blockLeqJson` TEXT NOT NULL, `peakHz` REAL, `peakProminenceDb` REAL, `tonalBandsJson` TEXT NOT NULL, `floorLaeqDbfs` REAL, `flags` INTEGER NOT NULL, `audioSource` TEXT NOT NULL, `sampleRate` INTEGER NOT NULL, `encoding` TEXT NOT NULL, `effectiveBits` INTEGER NOT NULL, `effectsJson` TEXT NOT NULL, `deviceModel` TEXT NOT NULL, `appVersion` TEXT NOT NULL, `note` TEXT, `purpose` TEXT NOT NULL DEFAULT 'NORMAL', FOREIGN KEY(`placeId`) REFERENCES `place`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAt",
+            "columnName": "startedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endedAt",
+            "columnName": "endedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationS",
+            "columnName": "durationS",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "placeId",
+            "columnName": "placeId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "positionNote",
+            "columnName": "positionNote",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "levelChosen",
+            "columnName": "levelChosen",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "haStatus",
+            "columnName": "haStatus",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "haLevelStart",
+            "columnName": "haLevelStart",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "haLevelEnd",
+            "columnName": "haLevelEnd",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "relVentStart",
+            "columnName": "relVentStart",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "relVentEnd",
+            "columnName": "relVentEnd",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bypassStart",
+            "columnName": "bypassStart",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "bypassEnd",
+            "columnName": "bypassEnd",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "haLevelLastChanged",
+            "columnName": "haLevelLastChanged",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "laeqDbfs",
+            "columnName": "laeqDbfs",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lafmaxDbfs",
+            "columnName": "lafmaxDbfs",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lafminDbfs",
+            "columnName": "lafminDbfs",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "l10Dbfs",
+            "columnName": "l10Dbfs",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "l90Dbfs",
+            "columnName": "l90Dbfs",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "l95Dbfs",
+            "columnName": "l95Dbfs",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "calibrationOffsetDb",
+            "columnName": "calibrationOffsetDb",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "calibrationId",
+            "columnName": "calibrationId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "spectrumZJson",
+            "columnName": "spectrumZJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "blockLeqJson",
+            "columnName": "blockLeqJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "peakHz",
+            "columnName": "peakHz",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "peakProminenceDb",
+            "columnName": "peakProminenceDb",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "tonalBandsJson",
+            "columnName": "tonalBandsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "floorLaeqDbfs",
+            "columnName": "floorLaeqDbfs",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "flags",
+            "columnName": "flags",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "audioSource",
+            "columnName": "audioSource",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sampleRate",
+            "columnName": "sampleRate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "encoding",
+            "columnName": "encoding",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "effectiveBits",
+            "columnName": "effectiveBits",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "effectsJson",
+            "columnName": "effectsJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceModel",
+            "columnName": "deviceModel",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "appVersion",
+            "columnName": "appVersion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "purpose",
+            "columnName": "purpose",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'NORMAL'"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_measurement_placeId",
+            "unique": false,
+            "columnNames": [
+              "placeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_measurement_placeId` ON `${TABLE_NAME}` (`placeId`)"
+          },
+          {
+            "name": "index_measurement_startedAt",
+            "unique": false,
+            "columnNames": [
+              "startedAt"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_measurement_startedAt` ON `${TABLE_NAME}` (`startedAt`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "place",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "placeId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "loud_mark",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `at` INTEGER NOT NULL, `placeId` INTEGER, `rating` INTEGER, `haStatus` TEXT NOT NULL, `haLevel` TEXT, `relVent` REAL, `bypass` INTEGER, `note` TEXT, FOREIGN KEY(`placeId`) REFERENCES `place`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "at",
+            "columnName": "at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "placeId",
+            "columnName": "placeId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "rating",
+            "columnName": "rating",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "haStatus",
+            "columnName": "haStatus",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "haLevel",
+            "columnName": "haLevel",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "relVent",
+            "columnName": "relVent",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bypass",
+            "columnName": "bypass",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_loud_mark_placeId",
+            "unique": false,
+            "columnNames": [
+              "placeId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_loud_mark_placeId` ON `${TABLE_NAME}` (`placeId`)"
+          },
+          {
+            "name": "index_loud_mark_at",
+            "unique": false,
+            "columnNames": [
+              "at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_loud_mark_at` ON `${TABLE_NAME}` (`at`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "place",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "placeId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "place",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `sortOrder` INTEGER NOT NULL, `builtIn` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sortOrder",
+            "columnName": "sortOrder",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "builtIn",
+            "columnName": "builtIn",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "calibration",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `audioSource` TEXT NOT NULL, `sampleRate` INTEGER NOT NULL, `encoding` TEXT NOT NULL, `offsetDb` REAL NOT NULL, `method` TEXT NOT NULL, `reference` REAL NOT NULL, `at` INTEGER NOT NULL, `active` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "audioSource",
+            "columnName": "audioSource",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sampleRate",
+            "columnName": "sampleRate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "encoding",
+            "columnName": "encoding",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "offsetDb",
+            "columnName": "offsetDb",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "method",
+            "columnName": "method",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reference",
+            "columnName": "reference",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "at",
+            "columnName": "at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "active",
+            "columnName": "active",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_calibration_audioSource_sampleRate_encoding_active",
+            "unique": false,
+            "columnNames": [
+              "audioSource",
+              "sampleRate",
+              "encoding",
+              "active"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_calibration_audioSource_sampleRate_encoding_active` ON `${TABLE_NAME}` (`audioSource`, `sampleRate`, `encoding`, `active`)"
+          }
+        ]
+      },
+      {
+        "tableName": "system_floor",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `audioSource` TEXT NOT NULL, `sampleRate` INTEGER NOT NULL, `encoding` TEXT NOT NULL, `laeqDbfs` REAL NOT NULL, `spectrumZJson` TEXT NOT NULL, `at` INTEGER NOT NULL, `measurementId` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "audioSource",
+            "columnName": "audioSource",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sampleRate",
+            "columnName": "sampleRate",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "encoding",
+            "columnName": "encoding",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "laeqDbfs",
+            "columnName": "laeqDbfs",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "spectrumZJson",
+            "columnName": "spectrumZJson",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "at",
+            "columnName": "at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "measurementId",
+            "columnName": "measurementId",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_system_floor_audioSource_sampleRate_encoding_at",
+            "unique": false,
+            "columnNames": [
+              "audioSource",
+              "sampleRate",
+              "encoding",
+              "at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_system_floor_audioSource_sampleRate_encoding_at` ON `${TABLE_NAME}` (`audioSource`, `sampleRate`, `encoding`, `at`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd352af38d7393aa8528ea673d462962a')"
+    ]
+  }
+}

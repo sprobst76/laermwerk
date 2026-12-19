@@ -32,7 +32,7 @@ import androidx.navigation.toRoute
 import de.sprobst.laermwerk.AppContainer
 import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.audio.CaptureSource
-import de.sprobst.laermwerk.service.MeasurementPurpose
+import de.sprobst.laermwerk.data.MeasurementPurpose
 import de.sprobst.laermwerk.ui.calibration.CalibrationResultScreen
 import de.sprobst.laermwerk.ui.calibration.CalibrationResultViewModel
 import de.sprobst.laermwerk.ui.calibration.CalibrationScreen

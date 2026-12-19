@@ -27,4 +27,10 @@ class Converters {
 
     @TypeConverter
     fun stringToCalibrationMethod(value: String): CalibrationMethod = CalibrationMethod.valueOf(value)
+
+    @TypeConverter
+    fun measurementPurposeToString(value: MeasurementPurpose): String = value.name
+
+    @TypeConverter
+    fun stringToMeasurementPurpose(value: String): MeasurementPurpose = MeasurementPurpose.valueOf(value)
 }
