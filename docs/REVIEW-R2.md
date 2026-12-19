@@ -158,7 +158,7 @@ Legende: **erfüllt** / **teilweise** / **fehlt**. "R2-Fix" = in diesem Review b
 ### Info (bewusst akzeptiert)
 
 - `cleartextTrafficPermitted="true"` global (Lint InsecureBaseConfiguration): nötig, weil der HA-Host erst zur Laufzeit bekannt ist; UrlGuard begrenzt `http://` auf RFC1918/169.254/`.local`/`.home.arpa`.
-- DNS-Rebinding: Ein `*.local`/`*.home.arpa`-Name, der auf eine öffentliche IP auflöst, bekäme das Token im Klartext. Der Guard prüft nur den Namen, nicht die aufgelöste Adresse. Risiko gering (Nutzer gibt die URL selbst ein); Abhilfe wäre eine OkHttp-`Dns`-Prüfung der aufgelösten Adressen.
+- DNS-Rebinding (behoben, `UrlGuard.guardedDns`, in HaClient und WebhookPusher): Ein `*.local`/`*.home.arpa`-Name, der auf eine öffentliche IP auflöst, bekäme das Token im Klartext. Der Guard prüft nur den Namen, nicht die aufgelöste Adresse. Risiko gering (Nutzer gibt die URL selbst ein); Abhilfe wäre eine OkHttp-`Dns`-Prüfung der aufgelösten Adressen.
 - IPv6 (auch ULA `fd00::/8`) ist mit `http://` nicht erlaubt (sicher, aber evtl. unbequem).
 - Lint `DataExtractionRules` (fullBackupContent für API 30) ist mit `allowBackup="false"` gegenstandslos.
 

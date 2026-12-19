@@ -67,6 +67,7 @@ class HaClient(
         .readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS)
         .callTimeout(connectTimeoutMs + readTimeoutMs, TimeUnit.MILLISECONDS)
         .followRedirects(false)
+        .dns(UrlGuard.guardedDns(httpClient.dns))
         .build()
 
     suspend fun getState(entityId: String): HaResult {

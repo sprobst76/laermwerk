@@ -1,7 +1,10 @@
 package de.sprobst.laermwerk.ha
 
+import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.net.InetAddress
+import java.net.UnknownHostException
 
 /**
  * Decides whether a Home Assistant base URL may be used.
@@ -26,9 +29,32 @@ object UrlGuard {
 
     fun isAllowed(raw: String): Boolean = check(raw) is Result.Ok
 
+    /**
+     * DNS-rebinding defence: a `*.local` / `*.home.arpa` name is only trusted for cleartext because it is
+     * assumed to be in the LAN, so it must really resolve to private addresses only. Other names
+     * (public https hosts) and IP literals are not restricted.
+     */
+    fun guardedDns(delegate: Dns = Dns.SYSTEM): Dns = Dns { hostname ->
+        val addresses = delegate.lookup(hostname)
+        if (isLocalName(hostname) && addresses.any { !isPrivateAddress(it) }) {
+            throw UnknownHostException("$hostname resolves to a non-private address")
+        }
+        addresses
+    }
+
+    internal fun isPrivateAddress(a: InetAddress): Boolean =
+        a.isLoopbackAddress || a.isSiteLocalAddress || a.isLinkLocalAddress ||
+            // IPv6 unique local addresses fc00::/7
+            (a.address.size == 16 && (a.address[0].toInt() and 0xFE) == 0xFC)
+
+    private fun isLocalName(host: String): Boolean {
+        val h = host.lowercase().trimEnd('.')
+        return h.endsWith(".local") || h.endsWith(".home.arpa")
+    }
+
     internal fun isLocalHost(host: String): Boolean {
         val h = host.lowercase().trimEnd('.')
-        if (h.endsWith(".local") || h.endsWith(".home.arpa")) return true
+        if (isLocalName(h)) return true
         val octets = parseIPv4(h) ?: return false
         val a = octets[0]
         val b = octets[1]

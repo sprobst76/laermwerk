@@ -70,4 +70,28 @@ class UrlGuardTest {
         assertEquals(UrlGuard.Result.CleartextNotAllowed, UrlGuard.check("http://example.com"))
         assertEquals(UrlGuard.Result.Malformed, UrlGuard.check("nonsense"))
     }
+
+    private fun assertRefused(block: () -> Unit) {
+        try {
+            block()
+        } catch (_: java.net.UnknownHostException) {
+            return
+        }
+        org.junit.Assert.fail("expected UnknownHostException")
+    }
+
+    @Test
+    fun guardedDnsRejectsLocalNameResolvingToPublicAddress() {
+        fun dns(vararg ip: String) = okhttp3.Dns { _ -> ip.map { java.net.InetAddress.getByName(it) } }
+        // private answers pass
+        assertEquals(1, UrlGuard.guardedDns(dns("192.168.1.10")).lookup("ha.local").size)
+        assertEquals(1, UrlGuard.guardedDns(dns("fd12:3456::1")).lookup("ha.home.arpa").size)
+        // rebinding: a local name answering with a public address (alone or mixed) is refused
+        assertRefused { UrlGuard.guardedDns(dns("8.8.8.8")).lookup("ha.local") }
+        assertRefused {
+            UrlGuard.guardedDns(dns("192.168.1.10", "8.8.8.8")).lookup("ha.local.")
+        }
+        // public https hosts are not restricted
+        assertEquals(1, UrlGuard.guardedDns(dns("8.8.8.8")).lookup("example.org").size)
+    }
 }
