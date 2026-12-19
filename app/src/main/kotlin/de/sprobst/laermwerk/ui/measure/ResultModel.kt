@@ -87,6 +87,20 @@ object ResultModel {
         return hz to prom
     }
 
+    /**
+     * Second stage of the tone indication (plan C7): nominal centre frequencies of the third-octave
+     * bands flagged as tonal, e.g. ["31,5 Hz", "125 Hz"]. Garbage or out-of-range indices are skipped.
+     */
+    fun tonalBandLabels(m: Measurement): List<String> = runCatching {
+        Json.parseToJsonElement(m.tonalBandsJson).jsonArray.mapNotNull { e ->
+            e.jsonPrimitive.content.toIntOrNull()?.takeIf { it in 0 until ThirdOctaveBands.COUNT }
+        }
+    }.getOrDefault(emptyList()).map { i ->
+        val hz = ThirdOctaveBands.nominalHz[i]
+        val text = if (hz % 1.0 == 0.0) String.format(Locale.GERMANY, "%.0f", hz) else String.format(Locale.GERMANY, "%.1f", hz)
+        "$text Hz"
+    }
+
     /** Whole-number frequency for the hint, e.g. 1000 -> "1000". */
     fun formatHz(hz: Double): String = String.format(Locale.GERMANY, "%.0f", abs(hz))
 }

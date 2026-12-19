@@ -137,6 +137,7 @@
     <string name="result_spectrum_empty">Kein Spektrum verfügbar.</string>
     <string name="result_spectrum_description">Balkendiagramm der Terzbandpegel von 31,5 Hz bis 8 kHz</string>
     <string name="result_peak">Tonspitze bei %1$s Hz, %2$s dB über der Umgebung</string>
+    <string name="result_tonal_bands">Tonale Terzbänder (deutlich über beiden Nachbarbändern): %1$s</string>
     <string name="result_ha_title">Home Assistant</string>
     <string name="result_ha_level">Stufe: Start %1$s, Ende %2$s</string>
     <string name="result_ha_vent">Rel. Lüftung: Start %1$s, Ende %2$s</string>

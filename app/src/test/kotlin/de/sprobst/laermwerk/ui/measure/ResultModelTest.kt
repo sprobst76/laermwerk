@@ -85,6 +85,14 @@ class ResultModelTest {
     }
 
     @Test
+    fun tonalBandLabelsUseNominalFrequenciesAndSkipGarbage() {
+        val m = TestMeasurements.measurement()
+        assertEquals(listOf("31,5 Hz", "125 Hz", "1000 Hz"), ResultModel.tonalBandLabels(m.copy(tonalBandsJson = "[1, 7, 16, 99]")))
+        assertEquals(emptyList<String>(), ResultModel.tonalBandLabels(m))
+        assertEquals(emptyList<String>(), ResultModel.tonalBandLabels(m.copy(tonalBandsJson = "not json")))
+    }
+
+    @Test
     fun peakHintNeedsFiniteValues() {
         assertNull(ResultModel.peakHint(TestMeasurements.measurement()))
         assertNull(ResultModel.peakHint(TestMeasurements.measurement(peakHz = 500.0, peakProminenceDb = Double.NaN)))

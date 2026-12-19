@@ -134,6 +134,12 @@ fun ResultContent(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+            ResultModel.tonalBandLabels(m).takeIf { it.isNotEmpty() }?.let { bands ->
+                Text(
+                    stringResource(R.string.result_tonal_bands, bands.joinToString(", ")),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
 
         HaSection(m)
