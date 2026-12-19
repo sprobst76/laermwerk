@@ -106,6 +106,32 @@ class CompareModelTest {
     }
 
     @Test
+    fun calibratedAndUncalibratedAreNeverMixed() {
+        val uncal = { level: NoiseLevel, laeq: Double ->
+            m(level, laeq).copy(calibrationOffsetDb = null)
+        }
+        val rows = CompareModel.rows(
+            listOf(
+                uncal(NoiseLevel.OFF, -80.0), m(NoiseLevel.OFF, -50.0),
+                uncal(NoiseLevel.NORMAL, -70.0), m(NoiseLevel.NORMAL, -40.0),
+            ),
+            places,
+        )
+        val normal = rows.filter { it.level == NoiseLevel.NORMAL }
+        assertEquals(2, normal.size)
+        val (rel, cal) = normal
+        assertFalse(rel.calibrated)
+        assertTrue(cal.calibrated)
+        assertEquals(-70.0, rel.mean, 1e-9)
+        assertEquals(-40.0, cal.mean, 1e-9)
+        // each group is compared only with the background of its own calibration status
+        assertEquals(10.0, rel.comparison!!.deltaL, 1e-9)
+        assertEquals(10.0, cal.comparison!!.deltaL, 1e-9)
+        assertEquals(-80.0, rel.background!!.mean, 1e-9)
+        assertEquals(-50.0, cal.background!!.mean, 1e-9)
+    }
+
+    @Test
     fun backgroundFromOtherPlaceIsNotUsed() {
         val rows = CompareModel.rows(
             listOf(m(NoiseLevel.OFF, -50.0, placeId = 2), m(NoiseLevel.NORMAL, -40.0)),

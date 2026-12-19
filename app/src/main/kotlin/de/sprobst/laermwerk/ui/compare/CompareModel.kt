@@ -84,27 +84,38 @@ object CompareModel {
         val rows = mutableListOf<CompareRow>()
         for (place in orderedPlaces) {
             val atPlace = eligible.filter { it.placeId == place.id }
-            val offs = atPlace.filter { it.levelChosen == NoiseLevel.OFF }
             for (level in NoiseLevel.entries) {
-                val group = atPlace.filter { it.levelChosen == level }
-                if (group.isEmpty()) continue
-                val stats = Stats(group)
-                val background = if (level == NoiseLevel.OFF) null else backgroundFor(group, offs)
-                rows += CompareRow(
-                    placeId = place.id,
-                    placeName = place.name,
-                    level = level,
-                    mean = stats.mean,
-                    stdDev = stats.s,
-                    n = stats.n,
-                    upperBound = stats.upper,
-                    calibrated = stats.calibrated,
-                    background = background?.first,
-                    comparison = background?.let { compare(stats, it.second) },
-                )
+                // Calibrated (dB(A)) and uncalibrated (relative dBFS) values must never be averaged
+                // or subtracted together (R2 L7): one row per calibration status, uncalibrated first.
+                val atLevel = atPlace.filter { it.levelChosen == level }
+                for (calibrated in listOf(false, true)) {
+                    val group = atLevel.filter { (it.calibrationOffsetDb != null) == calibrated }
+                    if (group.isEmpty()) continue
+                    val offs = atPlace.filter {
+                        it.levelChosen == NoiseLevel.OFF && (it.calibrationOffsetDb != null) == calibrated
+                    }
+                    rows += buildRow(place, level, group, offs)
+                }
             }
         }
         return rows
+    }
+
+    private fun buildRow(place: Place, level: NoiseLevel, group: List<Measurement>, offs: List<Measurement>): CompareRow {
+        val stats = Stats(group)
+        val background = if (level == NoiseLevel.OFF) null else backgroundFor(group, offs)
+        return CompareRow(
+            placeId = place.id,
+            placeName = place.name,
+            level = level,
+            mean = stats.mean,
+            stdDev = stats.s,
+            n = stats.n,
+            upperBound = stats.upper,
+            calibrated = stats.calibrated,
+            background = background?.first,
+            comparison = background?.let { compare(stats, it.second) },
+        )
     }
 
     /**

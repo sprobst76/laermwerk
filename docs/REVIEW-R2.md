@@ -145,7 +145,7 @@ Legende: **erfüllt** / **teilweise** / **fehlt**. "R2-Fix" = in diesem Review b
 | L4 | Home-Liste zeigte rohe dBFS statt kalibriert/relativ | **behoben** (`a7cc38a`) |
 | L5 | HA-Wert "NaN"/"Infinity" für rel. Lüftung → ungültiges Webhook-JSON | **behoben** (`4e5d824`) |
 | L6 | Temperatur-Entities werden nicht gespeichert | offen |
-| L7 | Vergleich mittelt kalibrierte und unkalibrierte bzw. verschiedene Formate/Quellen in einer Gruppe | offen (Empfehlung: Gruppen nach Kalibrier-Status trennen oder Hinweis) |
+| L7 | Vergleich mittelt kalibrierte und unkalibrierte bzw. verschiedene Formate/Quellen in einer Gruppe | behoben (eigene Zeile je Kalibrierstatus, Hintergrund nur aus gleichem Status) |
 | L8 | Wiederholen nutzt Default-Countdown (10 s) statt Einstellung | **behoben** (`7235e09`) |
 | L9 | Viele deutsche UI-Texte hart im Kotlin-Code statt `strings.xml` (Settings, PermissionGate, Notification, Diagnose) | offen (Konsistenz; Umlaute korrekt) |
 | L10 | Ergebnis zeigt HA-Stufe/Status als Enum-Namen ("NORMAL", "DISABLED") | **behoben** (`56b1945`) |
