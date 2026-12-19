@@ -245,7 +245,8 @@ class MeasurementControllerTest {
     @Test
     fun abortWhileRunningStopsCapture() = runBlocking {
         val store = FakeStore()
-        val c = controller(store = store, session = { FakeSession(it, blockPauseMs = 5) })
+        // 30 s of audio at 50 ms per 100 ms block take ~15 s: ample time to abort even on a loaded CI runner.
+        val c = controller(store = store, session = { FakeSession(it, blockPauseMs = 50) })
         c.start(request())
         withTimeout(10_000) { c.state.first { it is MeasurementState.Running && it.elapsedS > 0.5 } }
         c.abort()
