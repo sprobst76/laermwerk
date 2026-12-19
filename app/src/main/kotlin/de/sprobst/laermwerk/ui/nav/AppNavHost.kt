@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.runtime.rememberCoroutineScope
+import de.sprobst.laermwerk.export.ExportDownloads
 import de.sprobst.laermwerk.export.ExportShare
+import de.sprobst.laermwerk.export.MediaStoreDownloadsWriter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -90,6 +92,7 @@ fun AppNavHost(
                 onHelp = { navController.navigate(HelpRoute) },
                 onCalibration = { navController.navigate(CalibrationRoute) },
                 onExport = { exportAll(container, context, scope) },
+                onSaveDownloads = { saveToDownloads(container, context, scope) },
                 onDrafts = { navController.navigate(DraftsRoute) },
             )
         }
@@ -338,6 +341,29 @@ private fun exportAll(container: AppContainer, context: Context, scope: Coroutin
             } else {
                 context.startActivity(Intent.createChooser(intent, context.getString(R.string.export_chooser_title)))
             }
+        }
+    }
+}
+
+/** Saves the export files to Download/Laermwerk via MediaStore and reports the outcome in a toast. */
+private fun saveToDownloads(container: AppContainer, context: Context, scope: CoroutineScope) {
+    scope.launch {
+        val result = runCatching {
+            val measurements = container.measurementRepository.observeMeasurements().first()
+            val marks = container.loudMarkRepository.observeAll().first()
+            val placeNames = container.placeRepository.observeAll().first().associate { it.id to it.name }
+            withContext(Dispatchers.IO) {
+                ExportDownloads.saveAll(
+                    context, MediaStoreDownloadsWriter(context.contentResolver), measurements, marks, placeNames,
+                ).getOrThrow()
+            }
+        }
+        withContext(Dispatchers.Main) {
+            val text = result.fold(
+                onSuccess = { context.getString(R.string.export_downloads_done, it, MediaStoreDownloadsWriter.DISPLAY_FOLDER) },
+                onFailure = { context.getString(R.string.export_downloads_failed) },
+            )
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
         }
     }
 }

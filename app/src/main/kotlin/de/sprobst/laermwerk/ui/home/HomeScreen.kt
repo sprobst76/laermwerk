@@ -46,6 +46,8 @@ fun HomeScreen(
     onCalibration: () -> Unit = {},
     /** CSV/JSON export of all data through the share sheet (spec 3.4). */
     onExport: () -> Unit = {},
+    /** Saves the same export files to Download/Laermwerk (for devices where the share sheet is blocked). */
+    onSaveDownloads: () -> Unit = {},
     /** Opens the list of unconfirmed measurements. */
     onDrafts: () -> Unit = {},
 ) {
@@ -85,6 +87,7 @@ fun HomeScreen(
                 TextButton(onClick = onCalibration) { Text(stringResource(R.string.home_calibration)) }
                 TextButton(onClick = onHelp) { Text(stringResource(R.string.nav_help)) }
                 TextButton(onClick = onExport) { Text(stringResource(R.string.home_export)) }
+                TextButton(onClick = onSaveDownloads) { Text(stringResource(R.string.home_export_downloads)) }
             }
             Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium)
             if (recent.isEmpty()) {

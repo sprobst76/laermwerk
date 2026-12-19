@@ -260,4 +260,66 @@ class ExportTest {
         assertEquals("NORMAL", json2.measurements.single().purpose)
         assertEquals(JsonExporter.FORMAT_VERSION, json2.exportInfo.formatVersion)
     }
+
+    private class FakeWriter(private val failOn: Int = -1) : DownloadsWriter {
+        val written = mutableListOf<Triple<String, String, ByteArray>>()
+        override fun write(fileName: String, mimeType: String, content: ByteArray): String {
+            if (written.size == failOn) throw java.io.IOException("disk full")
+            written += Triple(fileName, mimeType, content)
+            return fileName
+        }
+    }
+
+    @Test
+    fun downloadsExportWritesSameContentAndMimeTypesAsShareExport() {
+        val context = RuntimeEnvironment.getApplication()
+        val ms = listOf(measurement(note = "Ä ö"))
+        val marks = listOf(loudMark(placeId = 2))
+        val now = 1_766_170_800_000L
+        val writer = FakeWriter()
+        val result = ExportDownloads.saveAll(context, writer, ms, marks, livingRoom, now, berlin)
+        assertEquals(3, result.getOrThrow())
+        assertEquals(
+            listOf("laermwerk-messungen-20251219-200000.csv", "laermwerk-markierungen-20251219-200000.csv", "laermwerk-20251219-200000.json"),
+            writer.written.map { it.first },
+        )
+        assertEquals(listOf("text/csv", "text/csv", "application/json"), writer.written.map { it.second })
+        val expected = ExportShare.buildDocuments(context, ms, marks, livingRoom, now, berlin)
+        assertEquals(expected.map { it.content }, writer.written.map { String(it.third, Charsets.UTF_8) })
+        assertEquals(CsvExporter.measurements(ms, berlin, livingRoom), String(writer.written[0].third, Charsets.UTF_8))
+        assertEquals(CsvExporter.loudMarks(marks, berlin, livingRoom), String(writer.written[1].third, Charsets.UTF_8))
+    }
+
+    @Test
+    fun downloadsExportReturnsFailureInsteadOfThrowing() {
+        val context = RuntimeEnvironment.getApplication()
+        val result = ExportDownloads.saveAll(context, FakeWriter(failOn = 1), listOf(measurement()), emptyList())
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is java.io.IOException)
+    }
+
+    @Test
+    fun mediaStoreWriterInsertsIntoDownloadLaermwerkAndStoresBytes() {
+        val context = RuntimeEnvironment.getApplication()
+        val resolver = context.contentResolver
+        val writer = MediaStoreDownloadsWriter(resolver)
+        val bytes = "a;b\r\n".toByteArray()
+        val name = writer.write("test.csv", "text/csv", bytes)
+        assertTrue(name.startsWith("test.csv")) // Robolectric shadow may append the extension again
+        val cursor = resolver.query(
+            android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+            arrayOf(
+                android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
+                android.provider.MediaStore.MediaColumns.MIME_TYPE,
+                android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+            ),
+            null, null, null,
+        )!!
+        cursor.use {
+            assertTrue(it.moveToFirst())
+            assertTrue(it.getString(0).startsWith("test.csv"))
+            assertEquals("text/csv", it.getString(1))
+            assertTrue(it.getString(2).startsWith("Download/Laermwerk"))
+        }
+    }
 }

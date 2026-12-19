@@ -64,12 +64,25 @@ object ExportShare {
         zone: ZoneId = ZoneId.systemDefault(),
     ): Intent {
         File(context.cacheDir, EXPORT_DIR).listFiles()?.forEach { it.delete() }
+        val files = buildDocuments(context, measurements, loudMarks, placeNames, nowMillis, zone)
+            .map { writeFile(context, it.name, it.content) }
+        return shareIntent(context, files)
+    }
+
+    /** The three export documents (names carry the timestamp); shared by share-sheet and Downloads export. */
+    fun buildDocuments(
+        context: Context,
+        measurements: List<Measurement>,
+        loudMarks: List<LoudMark>,
+        placeNames: Map<Long, String> = emptyMap(),
+        nowMillis: Long = System.currentTimeMillis(),
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): List<ExportFile> {
         val stamp = FILE_STAMP.format(Instant.ofEpochMilli(nowMillis).atZone(zone))
-        val files = listOf(
-            writeFile(context, "laermwerk-messungen-$stamp.csv", CsvExporter.measurements(measurements, zone, placeNames)),
-            writeFile(context, "laermwerk-markierungen-$stamp.csv", CsvExporter.loudMarks(loudMarks, zone, placeNames)),
-            writeFile(
-                context,
+        return listOf(
+            ExportFile("laermwerk-messungen-$stamp.csv", CsvExporter.measurements(measurements, zone, placeNames)),
+            ExportFile("laermwerk-markierungen-$stamp.csv", CsvExporter.loudMarks(loudMarks, zone, placeNames)),
+            ExportFile(
                 "laermwerk-$stamp.json",
                 JsonExporter.export(
                     measurements = measurements,
@@ -81,7 +94,6 @@ object ExportShare {
                 ),
             ),
         )
-        return shareIntent(context, files)
     }
 
     private fun appVersionName(context: Context): String =
@@ -91,7 +103,9 @@ object ExportShare {
     /** File stamp `yyyyMMdd-HHmmss` contains the date (e.g. `laermwerk-messungen-20261219-210405.csv`). */
     private val FILE_STAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss", Locale.ROOT)
 
-    internal fun mimeFor(file: File): String = when (file.extension.lowercase()) {
+    internal fun mimeFor(file: File): String = mimeForName(file.name)
+
+    internal fun mimeForName(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
         "csv" -> "text/csv"
         "json" -> "application/json"
         else -> "application/octet-stream"
