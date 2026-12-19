@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check tag matches versionName and is on main
+        id: version
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          name="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\(.*\)".*/\1/p' app/build.gradle.kts | head -n1)"
+          if [ -z "$name" ]; then echo "versionName not found in app/build.gradle.kts"; exit 1; fi
+          if [ "$tag" != "v$name" ]; then
+            echo "Tag $tag does not match versionName $name (expected v$name)"; exit 1
+          fi
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "Tagged commit $GITHUB_SHA is not on main"; exit 1
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test and lint
+        run: >
+          ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" --stacktrace
+          :dsp:test :app:testDebugUnitTest :app:lintDebug
+
+      - name: Assemble debug APK
+        run: ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" --stacktrace :app:assembleDebug
+
+      - name: Rename APK and checksum
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          apk="laermwerk-${VERSION_NAME}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          cat "$apk.sha256"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          apk="laermwerk-${VERSION_NAME}-debug.apk"
+          cat > notes.md <<'EOF'
+          Debug-signed APK for sideloading. This is not a Play Store release.
+
+          Measured values are relative and uncalibrated; they are not evidence for compliance with legal limits (Grenzwerte).
+          EOF
+          sed -i 's/^          //' notes.md
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
+            --title "Laermwerk $VERSION_NAME" --notes-file notes.md --verify-tag
+
+      - name: Upload reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            **/build/reports/
+            **/build/test-results/
+          if-no-files-found: ignore
