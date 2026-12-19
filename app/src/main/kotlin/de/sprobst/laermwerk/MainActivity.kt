@@ -4,22 +4,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import de.sprobst.laermwerk.data.KeystoreSecretStore
-import de.sprobst.laermwerk.data.LaermwerkDatabase
-import de.sprobst.laermwerk.data.SettingsRepository
 import de.sprobst.laermwerk.ui.nav.AppNavHost
 import de.sprobst.laermwerk.ui.nav.DiagnosticsRoute
 import de.sprobst.laermwerk.ui.nav.HomeRoute
 import de.sprobst.laermwerk.ui.theme.LaermwerkTheme
 
 class MainActivity : ComponentActivity() {
-    private val container by lazy {
-        AppContainer(
-            database = LaermwerkDatabase.create(applicationContext),
-            settingsRepository = SettingsRepository(applicationContext),
-            secretStore = KeystoreSecretStore(applicationContext),
-        )
-    }
+    private val container by lazy { AppContainer.create(applicationContext) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

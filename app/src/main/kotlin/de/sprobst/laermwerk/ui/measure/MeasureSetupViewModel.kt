@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import de.sprobst.laermwerk.data.NoiseLevel
 import de.sprobst.laermwerk.data.Place
 import de.sprobst.laermwerk.data.PlaceRepository
+import de.sprobst.laermwerk.service.MeasurementRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +38,13 @@ class MeasureSetupViewModel(places: PlaceRepository) : ViewModel() {
     /** Duration and countdown defaults (plan C4) until the settings store provides them (T13b). */
     val durationS: Int = DEFAULT_DURATION_S
     val countdownS: Int = DEFAULT_COUNTDOWN_S
+
+    /** Request for the current selection, or null while no place is selected. */
+    fun buildRequest(): MeasurementRequest? {
+        val current = state.value
+        val placeId = current.selectedPlaceId ?: return null
+        return MeasurementRequest(placeId, current.level, durationS, countdownS)
+    }
 
     private data class Selection(val placeId: Long? = null, val level: NoiseLevel = NoiseLevel.NORMAL)
 

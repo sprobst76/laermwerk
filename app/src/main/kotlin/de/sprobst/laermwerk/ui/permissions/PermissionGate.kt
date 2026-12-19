@@ -31,18 +31,18 @@ import androidx.core.content.ContextCompat
 enum class AppPermission(val manifestName: String, val minSdk: Int, val explanation: String) {
     RecordAudio(
         Manifest.permission.RECORD_AUDIO, 1,
-        "Laermwerk braucht den Zugriff auf das Mikrofon, um den Schallpegel zu messen. " +
+        "Lärmwerk braucht den Zugriff auf das Mikrofon, um den Schallpegel zu messen. " +
             "Die Aufnahme wird nicht gespeichert.",
     ),
     PostNotifications(
         Manifest.permission.POST_NOTIFICATIONS, Build.VERSION_CODES.TIRAMISU,
-        "Waehrend einer Messung zeigt Laermwerk eine Benachrichtigung an, damit die Messung " +
-            "auch bei ausgeschaltetem Bildschirm weiterlaeuft.",
+        "Während einer Messung zeigt Lärmwerk eine Benachrichtigung an, damit die Messung " +
+            "auch bei ausgeschaltetem Bildschirm weiterläuft.",
     ),
     LocalNetwork(
         "android.permission.ACCESS_LOCAL_NETWORK", 37,
-        "Fuer die Verbindung zu Home Assistant im lokalen Netzwerk braucht Laermwerk den " +
-            "Zugriff auf Geraete im lokalen Netz.",
+        "Für die Verbindung zu Home Assistant im lokalen Netzwerk braucht Lärmwerk den " +
+            "Zugriff auf Geräte im lokalen Netz.",
     ),
     ;
 
@@ -69,7 +69,7 @@ fun PermissionExplanation(
         Text(permission.explanation)
         if (permanentlyDenied) {
             Text("Die Berechtigung wurde dauerhaft abgelehnt. Bitte in den App-Einstellungen aktivieren.")
-            Button(onClick = onOpenSettings) { Text("App-Einstellungen oeffnen") }
+            Button(onClick = onOpenSettings) { Text("App-Einstellungen öffnen") }
         } else {
             Button(onClick = onRequest) { Text("Berechtigung erteilen") }
         }

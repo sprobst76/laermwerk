@@ -1,0 +1,137 @@
+package de.sprobst.laermwerk.ui.measure
+
+import de.sprobst.laermwerk.AppContainer
+import de.sprobst.laermwerk.data.LaermwerkDatabase
+import de.sprobst.laermwerk.data.MeasurementRepository
+import de.sprobst.laermwerk.data.MeasurementStatus
+import de.sprobst.laermwerk.data.PlaceRepository
+import de.sprobst.laermwerk.data.SystemFloor
+import de.sprobst.laermwerk.data.SystemFloorRepository
+import de.sprobst.laermwerk.dsp.analysis.ValidityFlag
+import de.sprobst.laermwerk.service.MeasurementRuntime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+/** Robolectric sandbox pinned to SDK 35, see LaermwerkDatabaseTest. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class ResultViewModelTest {
+    private lateinit var db: LaermwerkDatabase
+    private lateinit var measurements: MeasurementRepository
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    @Before
+    fun setUp() {
+        db = LaermwerkDatabase.inMemory(RuntimeEnvironment.getApplication())
+        measurements = MeasurementRepository(db)
+    }
+
+    @After
+    fun tearDown() {
+        scope.cancel()
+        db.close()
+    }
+
+    private fun viewModel(id: Long) = ResultViewModel(
+        id, measurements, PlaceRepository(db), SystemFloorRepository(db), scope,
+    )
+
+    private suspend fun ResultViewModel.loaded(): ResultUiState.Loaded =
+        withTimeout(10_000) { state.first { it is ResultUiState.Loaded } } as ResultUiState.Loaded
+
+    @Test
+    fun loadsDraftWithPlaceNameAndSaves() = runBlocking {
+        val id = measurements.insertDraft(TestMeasurements.measurement())
+        val vm = viewModel(id)
+        val loaded = vm.loaded()
+        assertEquals("Gerät", loaded.placeName)
+        assertTrue(loaded.isDraft)
+
+        vm.save {}
+        withTimeout(10_000) { measurements.observeMeasurement(id).first { it?.status == MeasurementStatus.SAVED } }
+        Unit
+    }
+
+    @Test
+    fun rejectedDraftCannotBeSaved() = runBlocking {
+        val id = measurements.insertDraft(
+            TestMeasurements.measurement(flags = TestMeasurements.flags(ValidityFlag.CLIPPED)),
+        )
+        val vm = viewModel(id)
+        assertTrue(vm.loaded().isRejected)
+        vm.save {}
+        kotlinx.coroutines.delay(300)
+        assertEquals(MeasurementStatus.DRAFT, measurements.getMeasurement(id)!!.status)
+    }
+
+    @Test
+    fun discardDeletesMeasurement() = runBlocking {
+        val id = measurements.insertDraft(TestMeasurements.measurement())
+        val vm = viewModel(id)
+        vm.loaded()
+        vm.discard {}
+        withTimeout(10_000) { measurements.observeMeasurement(id).first { it == null } }
+        assertNull(measurements.getMeasurement(id))
+    }
+
+    @Test
+    fun repeatDeletesDraftAndReturnsMatchingRequest() = runBlocking {
+        val id = measurements.insertDraft(TestMeasurements.measurement(placeId = 2))
+        val vm = viewModel(id)
+        vm.loaded()
+        var request: de.sprobst.laermwerk.service.MeasurementRequest? = null
+        vm.repeat { request = it }
+        withTimeout(10_000) { while (request == null) kotlinx.coroutines.delay(20) }
+        assertEquals(2L, request!!.placeId)
+        assertEquals(120, request.durationS)
+        assertNull(measurements.getMeasurement(id))
+    }
+
+    @Test
+    fun loadsFloorSpectrumOfMatchingFormat() = runBlocking {
+        SystemFloorRepository(db).add(
+            SystemFloor(
+                audioSource = "VOICE_RECOGNITION", sampleRate = 48_000, encoding = "FLOAT",
+                laeqDbfs = -70.0, spectrumZJson = TestMeasurements.spectrumJson(-80.0), at = 1L, measurementId = 0,
+            ),
+        )
+        val id = measurements.insertDraft(TestMeasurements.measurement())
+        assertNotNull(viewModel(id).loaded().floorZ)
+    }
+
+    @Test
+    fun nonFiniteValuesSurviveRoomRoundTrip() = runBlocking {
+        val id = measurements.insertDraft(
+            TestMeasurements.measurement(laeqDbfs = Double.NEGATIVE_INFINITY, flags = TestMeasurements.flags(ValidityFlag.DIGITAL_SILENCE)),
+        )
+        val back = measurements.getMeasurement(id)!!
+        assertEquals(Double.NEGATIVE_INFINITY, back.laeqDbfs, 0.0)
+        assertTrue(viewModel(id).loaded().isRejected)
+    }
+
+    @Test
+    fun containerSharesTheRuntimeDatabase() {
+        val app = RuntimeEnvironment.getApplication()
+        val container = AppContainer.create(app)
+        assertSame(MeasurementRuntime.database(app), container.database)
+        assertFalse(container.database === db)
+    }
+}

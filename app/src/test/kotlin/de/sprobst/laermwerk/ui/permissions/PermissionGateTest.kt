@@ -33,7 +33,7 @@ class PermissionGateTest {
         rule.setContent {
             PermissionExplanation(AppPermission.RecordAudio, permanentlyDenied = true, onRequest = {}, onOpenSettings = {})
         }
-        rule.onNodeWithText("App-Einstellungen oeffnen").assertIsDisplayed()
+        rule.onNodeWithText("App-Einstellungen öffnen").assertIsDisplayed()
     }
 
     @Test

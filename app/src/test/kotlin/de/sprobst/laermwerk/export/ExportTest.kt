@@ -150,7 +150,7 @@ class ExportTest {
         val first = doc.measurements[0]
         assertEquals("SAVED", first.status)
         assertEquals("ok", first.note)
-        assertEquals(-23.01, first.laeqDbfs, 0.0)
+        assertEquals(-23.01, first.laeqDbfs!!, 0.0)
         assertEquals(3, (first.spectrumZ as JsonArray).size)
         assertTrue(doc.measurements[1].spectrumZ is JsonArray)
         assertEquals(0, (doc.measurements[1].spectrumZ as JsonArray).size)

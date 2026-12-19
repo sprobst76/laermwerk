@@ -1,8 +1,14 @@
 package de.sprobst.laermwerk.ui.nav
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -22,7 +28,13 @@ import de.sprobst.laermwerk.ui.home.HomeViewModel
 import de.sprobst.laermwerk.ui.measure.MeasureSetupScreen
 import de.sprobst.laermwerk.ui.loudmark.LoudMarkScreen
 import de.sprobst.laermwerk.ui.loudmark.LoudMarkViewModel
+import de.sprobst.laermwerk.service.MeasurementRequest
 import de.sprobst.laermwerk.ui.measure.MeasureSetupViewModel
+import de.sprobst.laermwerk.ui.measure.MeasuringScreen
+import de.sprobst.laermwerk.ui.measure.ResultScreen
+import de.sprobst.laermwerk.ui.measure.ResultViewModel
+import de.sprobst.laermwerk.ui.permissions.AppPermission
+import de.sprobst.laermwerk.ui.permissions.PermissionGate
 import de.sprobst.laermwerk.ui.settings.SettingsScreen
 
 /**
@@ -61,18 +73,78 @@ fun AppNavHost(
                     initializer { MeasureSetupViewModel(container.placeRepository) }
                 },
             )
-            MeasureSetupScreen(
-                viewModel = viewModel,
-                onBack = { navController.popBackStack() },
-                onStart = { navController.navigate(MeasuringRoute) },
-            )
+            // Request waiting for permissions (JSON so it survives rotation and process death).
+            var pendingRequest by rememberSaveable { mutableStateOf<String?>(null) }
+            val request = pendingRequest?.let { MeasurementRequest.fromJson(it) }
+            if (request == null) {
+                MeasureSetupScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onStart = { viewModel.buildRequest()?.let { pendingRequest = it.toJson() } },
+                )
+            } else {
+                StartGate(
+                    onCancel = { pendingRequest = null },
+                    onGranted = {
+                        pendingRequest = null
+                        container.measurementActions.start(request)
+                        navController.navigate(MeasuringRoute) {
+                            popUpTo<MeasureSetupRoute> { inclusive = true }
+                        }
+                    },
+                )
+            }
         }
 
         composable<MeasuringRoute> {
-            PlaceholderScreen(stringResource(R.string.nav_measuring)) { navController.popBackStack() }
+            MeasuringScreen(
+                stateFlow = container.measurementController.state,
+                onAbort = { container.measurementActions.abort() },
+                onFinished = { id ->
+                    navController.navigate(ResultRoute(id)) {
+                        popUpTo<MeasuringRoute> { inclusive = true }
+                    }
+                },
+                onClose = {
+                    navController.popBackStack()
+                    container.measurementActions.reset()
+                },
+                onNewMeasurement = {
+                    container.measurementActions.reset()
+                    navController.navigate(MeasureSetupRoute) {
+                        popUpTo<MeasuringRoute> { inclusive = true }
+                    }
+                },
+            )
         }
-        composable<ResultRoute> {
-            PlaceholderScreen(stringResource(R.string.nav_result)) { navController.popBackStack() }
+        composable<ResultRoute> { entry ->
+            val id = entry.toRoute<ResultRoute>().id
+            val viewModel: ResultViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        ResultViewModel(
+                            id,
+                            container.measurementRepository,
+                            container.placeRepository,
+                            container.systemFloorRepository,
+                        )
+                    }
+                },
+            )
+            // The draft is in Room now; the controller can go back to Idle.
+            LaunchedEffect(Unit) { container.measurementActions.reset() }
+            ResultScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() },
+                onDiscarded = { navController.popBackStack() },
+                onRepeat = { request ->
+                    container.measurementActions.start(request)
+                    navController.navigate(MeasuringRoute) {
+                        popUpTo<ResultRoute> { inclusive = true }
+                    }
+                },
+            )
         }
         composable<CompareRoute> {
             PlaceholderScreen(stringResource(R.string.nav_compare)) { navController.popBackStack() }
@@ -113,6 +185,19 @@ fun AppNavHost(
                 args.source?.let { name -> CaptureSource.entries.firstOrNull { it.name == name } }
             }
             DiagnosticsScreen(initialOverride = override, autoStart = args.autoStart)
+        }
+    }
+}
+
+/** Asks for microphone (and notification) permission, then calls [onGranted] once. */
+@Composable
+private fun StartGate(onCancel: () -> Unit, onGranted: () -> Unit) {
+    BackHandler(onBack = onCancel)
+    AppScaffold(title = stringResource(R.string.setup_title), onBack = onCancel) { padding ->
+        PermissionGate(AppPermission.RecordAudio, Modifier.padding(padding)) {
+            PermissionGate(AppPermission.PostNotifications, Modifier.padding(padding)) {
+                LaunchedEffect(Unit) { onGranted() }
+            }
         }
     }
 }
