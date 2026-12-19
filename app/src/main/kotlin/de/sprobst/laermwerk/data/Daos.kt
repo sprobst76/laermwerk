@@ -85,6 +85,9 @@ interface CalibrationDao {
         """,
     )
     fun observeActive(audioSource: String, sampleRate: Int, encoding: String): Flow<Calibration?>
+
+    @Query("SELECT * FROM calibration WHERE active = 1 ORDER BY at DESC")
+    fun observeAllActive(): Flow<List<Calibration>>
 }
 
 @Dao
@@ -100,4 +103,17 @@ interface SystemFloorDao {
         """,
     )
     fun observeLatest(audioSource: String, sampleRate: Int, encoding: String): Flow<SystemFloor?>
+
+    /** Newest floor of every (source, rate, encoding) combination. */
+    @Query(
+        """
+        SELECT * FROM system_floor WHERE id IN (
+            SELECT id FROM system_floor f WHERE at = (
+                SELECT MAX(at) FROM system_floor
+                WHERE audioSource = f.audioSource AND sampleRate = f.sampleRate AND encoding = f.encoding
+            )
+        ) ORDER BY at DESC
+        """,
+    )
+    fun observeAllLatest(): Flow<List<SystemFloor>>
 }

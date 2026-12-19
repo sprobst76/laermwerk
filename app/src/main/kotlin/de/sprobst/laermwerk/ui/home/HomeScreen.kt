@@ -40,6 +40,7 @@ fun HomeScreen(
     onOpenResult: (Long) -> Unit,
     onSettings: () -> Unit,
     onHelp: () -> Unit,
+    onCalibration: () -> Unit = {},
 ) {
     val recent by viewModel.recent.collectAsState()
     AppScaffold(title = stringResource(R.string.app_name), onBack = null) { padding ->
@@ -60,6 +61,7 @@ fun HomeScreen(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = onSettings) { Text(stringResource(R.string.nav_settings)) }
+                TextButton(onClick = onCalibration) { Text(stringResource(R.string.home_calibration)) }
                 TextButton(onClick = onHelp) { Text(stringResource(R.string.nav_help)) }
             }
             Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium)

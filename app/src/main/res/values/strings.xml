@@ -150,4 +150,35 @@
     <string name="result_discard">Verwerfen</string>
     <string name="result_delete">Löschen</string>
     <string name="result_repeat">Wiederholen</string>
+
+    <string name="home_calibration">Kalibrierung</string>
+    <string name="cal_intro">Ruhemessung und Kalibrierung gelten nur für die jeweilige Kombination aus Mikrofonquelle, Abtastrate und Format.</string>
+    <string name="cal_floor_title">Ruhemessung</string>
+    <string name="cal_floor_text">Misst das Eigenrauschen des Handys: nachts, Lüftung aus, Fenster zu, Handy ruhig hinlegen. Der Wert ist eine Obergrenze des Systemrauschens.</string>
+    <string name="cal_floor_start">Ruhemessung starten (2 Minuten)</string>
+    <string name="cal_floor_none">Noch keine Ruhemessung vorhanden.</string>
+    <string name="cal_floor_item">%1$s: LAeq %2$s dBFS</string>
+    <string name="cal_calibrate_title">Kalibrieren</string>
+    <string name="cal_calibrate_text">Rosa Rauschen mit 55 bis 70 dB(A) abspielen, Handy an die Messposition des Referenzgeräts legen, 30 Sekunden messen und danach den Referenzwert eintragen. Nicht im leisen Bereich kalibrieren.</string>
+    <string name="cal_calibrate_start">Kalibrierung starten (30 Sekunden)</string>
+    <string name="cal_calibration_none">Keine aktive Kalibrierung. Werte werden als dB(A) relativ angezeigt.</string>
+    <string name="cal_calibration_item">%1$s: Offset %2$s, Referenz %3$s dB(A), %4$s</string>
+    <string name="cal_active_title">Aktive Kalibrierungen</string>
+    <string name="cal_floors_title">Systemgrundpegel</string>
+    <string name="cal_no_place">Kein Ort vorhanden. Bitte zuerst in den Einstellungen einen Ort anlegen.</string>
+    <string name="cal_method_class2">Klasse-2-Gerät (empfohlen)</string>
+    <string name="cal_method_reference_app">Referenz-App (grob)</string>
+    <string name="cal_reference_app_warning">Warnung: Eine Referenz-App ist selbst nicht kalibriert. Die Werte sind nur grob und nicht belastbar.</string>
+    <string name="cal_result_floor_title">Ruhemessung abgeschlossen</string>
+    <string name="cal_result_calibration_title">Kalibrierung abgeschlossen</string>
+    <string name="cal_result_format">Gilt für: %1$s</string>
+    <string name="cal_result_laeq">Gemessen: LAeq %1$s dBFS</string>
+    <string name="cal_result_rejected">Diese Messung ist ungültig und kann nicht verwendet werden. Bitte wiederholen.</string>
+    <string name="cal_save_floor">Als Systemgrundpegel speichern</string>
+    <string name="cal_reference_label">Referenzpegel in dB(A)</string>
+    <string name="cal_reference_error">Bitte einen Wert zwischen 30 und 120 dB(A) eingeben.</string>
+    <string name="cal_offset_preview">Offset: %1$s</string>
+    <string name="cal_save_calibration">Kalibrierung speichern</string>
+    <string name="cal_discard">Verwerfen</string>
+    <string name="cal_not_found">Die Messung wurde nicht gefunden.</string>
 </resources>

@@ -70,6 +70,9 @@ class CalibrationRepository(private val db: LaermwerkDatabase) {
     fun observeActive(audioSource: String, sampleRate: Int, encoding: String): Flow<Calibration?> =
         dao.observeActive(audioSource, sampleRate, encoding)
 
+    /** Active calibrations of all (source, rate, encoding) combinations, newest first. */
+    fun observeAllActive(): Flow<List<Calibration>> = dao.observeAllActive()
+
     /** Inserts [calibration] as the single active one for its (source, rate, encoding) key. */
     suspend fun activate(calibration: Calibration): Long = db.withTransaction {
         dao.deactivateFor(calibration.audioSource, calibration.sampleRate, calibration.encoding)
@@ -83,6 +86,9 @@ class SystemFloorRepository(db: LaermwerkDatabase) {
     /** Most recent system floor for one (source, rate, encoding) combination, or null. */
     fun observeLatest(audioSource: String, sampleRate: Int, encoding: String): Flow<SystemFloor?> =
         dao.observeLatest(audioSource, sampleRate, encoding)
+
+    /** Newest floor per (source, rate, encoding) combination. */
+    fun observeAllLatest(): Flow<List<SystemFloor>> = dao.observeAllLatest()
 
     suspend fun add(floor: SystemFloor): Long = dao.insert(floor)
 }

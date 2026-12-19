@@ -21,6 +21,12 @@ import androidx.navigation.toRoute
 import de.sprobst.laermwerk.AppContainer
 import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.audio.CaptureSource
+import de.sprobst.laermwerk.service.MeasurementPurpose
+import de.sprobst.laermwerk.ui.calibration.CalibrationResultScreen
+import de.sprobst.laermwerk.ui.calibration.CalibrationResultViewModel
+import de.sprobst.laermwerk.ui.calibration.CalibrationScreen
+import de.sprobst.laermwerk.ui.calibration.CalibrationViewModel
+import de.sprobst.laermwerk.ui.calibration.CalibrationModel
 import de.sprobst.laermwerk.ui.diagnostics.DiagnosticsScreen
 import de.sprobst.laermwerk.ui.home.HomeScreen
 import de.sprobst.laermwerk.ui.help.HelpScreen
@@ -64,6 +70,7 @@ fun AppNavHost(
                 onOpenResult = { id -> navController.navigate(ResultRoute(id)) },
                 onSettings = { navController.navigate(SettingsRoute) },
                 onHelp = { navController.navigate(HelpRoute) },
+                onCalibration = { navController.navigate(CalibrationRoute) },
             )
         }
 
@@ -101,7 +108,11 @@ fun AppNavHost(
                 stateFlow = container.measurementController.state,
                 onAbort = { container.measurementActions.abort() },
                 onFinished = { id ->
-                    navController.navigate(ResultRoute(id)) {
+                    // Floor and calibration runs end in the calibration flow, not the normal result screen.
+                    val purpose = container.measurementController.currentRequest?.purpose ?: MeasurementPurpose.NORMAL
+                    val target: Any =
+                        if (purpose == MeasurementPurpose.NORMAL) ResultRoute(id) else CalibrationResultRoute(id, purpose)
+                    navController.navigate(target) {
                         popUpTo<MeasuringRoute> { inclusive = true }
                     }
                 },
@@ -160,7 +171,67 @@ fun AppNavHost(
             LoudMarkScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable<CalibrationRoute> {
-            PlaceholderScreen(stringResource(R.string.nav_calibration)) { navController.popBackStack() }
+            val viewModel: CalibrationViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        CalibrationViewModel(
+                            container.placeRepository,
+                            container.calibrationRepository,
+                            container.systemFloorRepository,
+                        )
+                    }
+                },
+            )
+            var pendingRequest by rememberSaveable { mutableStateOf<String?>(null) }
+            val request = pendingRequest?.let { MeasurementRequest.fromJson(it) }
+            if (request == null) {
+                CalibrationScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onStart = { purpose ->
+                        val placeId = viewModel.state.value.placeId
+                        if (placeId != null) {
+                            val req = if (purpose == MeasurementPurpose.FLOOR) {
+                                CalibrationModel.floorRequest(placeId)
+                            } else {
+                                CalibrationModel.calibrationRequest(placeId)
+                            }
+                            pendingRequest = req.toJson()
+                        }
+                    },
+                )
+            } else {
+                StartGate(
+                    onCancel = { pendingRequest = null },
+                    onGranted = {
+                        pendingRequest = null
+                        container.measurementActions.start(request)
+                        navController.navigate(MeasuringRoute)
+                    },
+                )
+            }
+        }
+        composable<CalibrationResultRoute> { entry ->
+            val route = entry.toRoute<CalibrationResultRoute>()
+            val viewModel: CalibrationResultViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        CalibrationResultViewModel(
+                            route.id,
+                            container.measurementRepository,
+                            container.systemFloorRepository,
+                            container.calibrationRepository,
+                        )
+                    }
+                },
+            )
+            // The draft is in Room now; the controller can go back to Idle.
+            LaunchedEffect(Unit) { container.measurementActions.reset() }
+            CalibrationResultScreen(
+                purpose = route.purpose,
+                viewModel = viewModel,
+                onDone = { navController.popBackStack<CalibrationRoute>(inclusive = false) },
+            )
         }
         composable<SettingsRoute> {
             AppScaffold(

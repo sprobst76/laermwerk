@@ -1,6 +1,7 @@
 package de.sprobst.laermwerk
 
 import android.content.Context
+import de.sprobst.laermwerk.data.CalibrationRepository
 import de.sprobst.laermwerk.data.KeystoreSecretStore
 import de.sprobst.laermwerk.data.LaermwerkDatabase
 import de.sprobst.laermwerk.data.LoudMarkRepository
@@ -60,6 +61,7 @@ class AppContainer(
     val placeRepository = PlaceRepository(database)
     val loudMarkRepository = LoudMarkRepository(database)
     val systemFloorRepository = SystemFloorRepository(database)
+    val calibrationRepository = CalibrationRepository(database)
 
     /** Process-wide controller; resolved lazily so screens without measurements never create it. */
     val measurementController: MeasurementController get() = controllerProvider()
