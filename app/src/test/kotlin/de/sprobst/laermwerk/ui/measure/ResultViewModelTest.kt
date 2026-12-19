@@ -129,6 +129,20 @@ class ResultViewModelTest {
     }
 
     @Test
+    fun repeatUsesCountdownFromSettings() = runBlocking {
+        val id = measurements.insertDraft(TestMeasurements.measurement())
+        val vm = ResultViewModel(
+            id, measurements, PlaceRepository(db), SystemFloorRepository(db), scope,
+            settings = { de.sprobst.laermwerk.data.AppSettings(countdownS = 25) },
+        )
+        vm.loaded()
+        var request: de.sprobst.laermwerk.service.MeasurementRequest? = null
+        vm.repeat { request = it }
+        withTimeout(10_000) { while (request == null) kotlinx.coroutines.delay(20) }
+        assertEquals(25, request!!.countdownS)
+    }
+
+    @Test
     fun loadsFloorSpectrumOfMatchingFormat() = runBlocking {
         SystemFloorRepository(db).add(
             SystemFloor(

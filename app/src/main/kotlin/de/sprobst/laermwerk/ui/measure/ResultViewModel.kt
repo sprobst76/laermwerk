@@ -52,6 +52,8 @@ class ResultViewModel(
     /** Outlives the screen, which pops right after saving. */
     private val webhookScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val onWebhookResult: (WebhookResult) -> Unit = {},
+    /** Current settings; "repeat" uses the configured countdown (R2 L8). */
+    private val settings: suspend () -> AppSettings = { AppSettings() },
 ) : ViewModel() {
     private val scope: CoroutineScope = scopeOverride ?: viewModelScope
 
@@ -114,7 +116,7 @@ class ResultViewModel(
                     level = m.levelChosen,
                     durationS = m.durationS.takeIf { it.isFinite() }?.roundToInt()
                         ?: AppSettings.DEFAULT_DURATION_S,
-                    countdownS = AppSettings.DEFAULT_COUNTDOWN_S,
+                    countdownS = settings().countdownS,
                     positionNote = m.positionNote,
                     note = m.note,
                 ).normalized(),

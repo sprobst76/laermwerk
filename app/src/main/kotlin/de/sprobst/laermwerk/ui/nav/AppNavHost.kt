@@ -166,6 +166,7 @@ fun AppNavHost(
                             onWebhookResult = { r ->
                                 Toast.makeText(context, context.getString(HaTexts.webhookResult(r)), Toast.LENGTH_LONG).show()
                             },
+                            settings = { container.settingsRepository.observe().first() },
                         )
                     }
                 },
