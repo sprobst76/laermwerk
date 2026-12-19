@@ -41,6 +41,7 @@ import de.sprobst.laermwerk.data.SecretStore
 import de.sprobst.laermwerk.data.SettingsRepository
 import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.ha.HaConnectionTester
+import de.sprobst.laermwerk.ha.HaError
 import de.sprobst.laermwerk.ha.HaResult
 import de.sprobst.laermwerk.ui.common.HaTexts
 import de.sprobst.laermwerk.ui.permissions.AppPermission
@@ -64,6 +65,13 @@ fun SettingsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    // Resolved in composable scope (configuration-aware); the coroutine below uses these values.
+    val testRunningText = stringResource(R.string.ha_test_running)
+    val testNoEntitiesText = stringResource(R.string.ha_test_no_entities)
+    val testOkTemplate = stringResource(R.string.ha_test_ok)
+    val testFailTemplate = stringResource(R.string.ha_test_fail)
+    val haErrorTexts = HaError.entries.associateWith { stringResource(HaTexts.haError(it)) }
+    val localNetworkDeniedText = stringResource(R.string.ha_local_network_denied)
     var testLines by remember { mutableStateOf<List<String>>(emptyList()) }
     var testRunning by remember { mutableStateOf(false) }
     var pendingTest by remember { mutableStateOf<AppSettings?>(null) }
@@ -72,16 +80,15 @@ fun SettingsScreen(
         val tester = haConnectionTester ?: return
         scope.launch {
             testRunning = true
-            testLines = listOf(context.getString(R.string.ha_test_running))
+            testLines = listOf(testRunningText)
             val report = tester.test(s)
             testLines = if (report.isEmpty()) {
-                listOf(context.getString(R.string.ha_test_no_entities))
+                listOf(testNoEntitiesText)
             } else {
                 report.map { t ->
                     when (val r = t.result) {
-                        is HaResult.Success -> context.getString(R.string.ha_test_ok, t.entityId, r.state.state)
-                        is HaResult.Failure ->
-                            context.getString(R.string.ha_test_fail, t.entityId, context.getString(HaTexts.haError(r.error)))
+                        is HaResult.Success -> testOkTemplate.format(t.entityId, r.state.state)
+                        is HaResult.Failure -> testFailTemplate.format(t.entityId, haErrorTexts.getValue(r.error))
                     }
                 }
             }
@@ -93,7 +100,7 @@ fun SettingsScreen(
     val localNetworkLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         val s = pendingTest
         pendingTest = null
-        if (ok) s?.let(::runTest) else testLines = listOf(context.getString(R.string.ha_local_network_denied))
+        if (ok) s?.let(::runTest) else testLines = listOf(localNetworkDeniedText)
     }
     val settings by settingsRepository.observe().collectAsState(initial = AppSettings())
     val places by placeRepository.observeAll().collectAsState(initial = emptyList())
