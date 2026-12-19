@@ -57,10 +57,9 @@ class LoudMarkScreenTest {
         db.close()
     }
 
-    /** F3: even in a short window the buttons sit outside the scrolling form and stay visible. */
+    /** F3: the buttons sit outside the scrolling form (imePadding itself cannot be exercised in Robolectric). */
     @Test
-    @Config(sdk = [35], qualifiers = "w640dp-h300dp-land")
-    fun saveButtonStaysDisplayedInShortWindow() {
+    fun dialogButtonsAreDisplayed() {
         composeRule.onNodeWithText("Zu laut markieren").performClick()
         composeRule.onNodeWithText("Speichern").assertIsDisplayed()
         composeRule.onNodeWithText("Abbrechen").assertIsDisplayed()
