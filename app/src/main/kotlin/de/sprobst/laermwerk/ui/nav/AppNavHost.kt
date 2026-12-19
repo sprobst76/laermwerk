@@ -17,6 +17,7 @@ import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.audio.CaptureSource
 import de.sprobst.laermwerk.ui.diagnostics.DiagnosticsScreen
 import de.sprobst.laermwerk.ui.home.HomeScreen
+import de.sprobst.laermwerk.ui.help.HelpScreen
 import de.sprobst.laermwerk.ui.home.HomeViewModel
 import de.sprobst.laermwerk.ui.measure.MeasureSetupScreen
 import de.sprobst.laermwerk.ui.loudmark.LoudMarkScreen
@@ -50,6 +51,7 @@ fun AppNavHost(
                 onCompare = { navController.navigate(CompareRoute) },
                 onOpenResult = { id -> navController.navigate(ResultRoute(id)) },
                 onSettings = { navController.navigate(SettingsRoute) },
+                onHelp = { navController.navigate(HelpRoute) },
             )
         }
 
@@ -102,7 +104,7 @@ fun AppNavHost(
             }
         }
         composable<HelpRoute> {
-            PlaceholderScreen(stringResource(R.string.nav_help)) { navController.popBackStack() }
+            HelpScreen(onBack = { navController.popBackStack() })
         }
 
         composable<DiagnosticsRoute> { entry ->

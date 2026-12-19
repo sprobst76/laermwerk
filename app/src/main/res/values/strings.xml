@@ -48,4 +48,41 @@
     <string name="loud_no_place">ohne Ort</string>
     <string name="loud_item_title">%1$s, %2$s</string>
     <string name="loud_item_rating">Bewertung %1$d von 5</string>
+
+    <string name="help_accuracy_title">Genauigkeit</string>
+    <string name="help_accuracy_text">Die App eignet sich zum Vergleichen: gleicher Ort, gleiches Gerät, gleiche Stufe-Abfolge. Die Werte zeigen Unterschiede zwischen Messungen. Sie sind kein geeichtes Messergebnis und belegen keine Einhaltung von Grenzwerten.</string>
+    <string name="help_floor_text">Handy-Mikrofone haben ein Eigenrauschen. Die Messgrenze liegt typisch bei etwa 28 bis 34 dB(A). Leisere Werte sind nicht zuverlässig messbar und werden nur als Obergrenze angezeigt.</string>
+    <string name="help_uncalibrated_text">Ohne Kalibrierung sind Werte nur relativ (dB(A) relativ). Eine Kalibrierung mit Referenzgerät macht die absoluten Werte belastbarer.</string>
+
+    <string name="help_guide_title">Messanleitung</string>
+    <string-array name="help_guide_items">
+        <item>Stativ oder feste Ablage nutzen und immer dieselbe markierte Position wählen.</item>
+        <item>Mindestens 1 m Abstand zu Wänden halten.</item>
+        <item>Das Gerät nicht in den Luftstrom von Lüftung oder Ventilator halten.</item>
+        <item>Türen und Fenster schließen.</item>
+        <item>Störquellen abschalten: Fernseher, Musik, Gespräche.</item>
+        <item>Nach jedem Stufenwechsel mindestens 2 Minuten warten.</item>
+        <item>Reihenfolge einhalten: zuerst Aus, dann die Stufen, zum Schluss wieder Aus.</item>
+    </string-array>
+
+    <string name="help_flags_title">Hinweise und Flags</string>
+    <string name="help_flags_intro">Jede Messung trägt Hinweise. Abgelehnte Messungen werden im Vergleich nicht berücksichtigt.</string>
+    <string name="help_flag_rejecting">Ablehnung</string>
+    <string name="help_flag_warning">Warnung</string>
+    <string name="help_flag_clipped">Übersteuerung: Das Signal war zu laut und wurde abgeschnitten.</string>
+    <string name="help_flag_digital_silence">Digitale Stille: Das Mikrofon lieferte keinen Signalverlauf, etwa durch Stummschaltung.</string>
+    <string name="help_flag_silenced">Stummgeschaltet: Das System hat die Aufnahme stummgeschaltet.</string>
+    <string name="help_flag_overrun">Datenverlust: Die Aufnahme konnte nicht schnell genug verarbeitet werden.</string>
+    <string name="help_flag_capture_error">Aufnahmefehler: Die Audioaufnahme ist fehlgeschlagen oder hat ungültige Werte geliefert.</string>
+    <string name="help_flag_aborted">Abgebrochen: Die Messung wurde vor dem Ende beendet.</string>
+    <string name="help_flag_near_floor">An der Messgrenze: Der Wert liegt nur knapp über dem Systemgrundpegel. Angezeigt wird eine Obergrenze.</string>
+    <string name="help_flag_no_floor_reference">Keine Ruhemessung: Der Systemgrundpegel fehlt. Eine Ruhemessung nachts bei geschlossenem Fenster nachholen.</string>
+    <string name="help_flag_unstable">Instabil: Der Pegel schwankt stark. Der Mittelwert ist weniger belastbar.</string>
+    <string name="help_flag_ha_level_changed">Stufe in HA geändert: Die Lüftungsstufe hat sich während der Messung verändert.</string>
+    <string name="help_flag_ha_unknown">HA-Zustand unbekannt: Der Zustand aus Home Assistant konnte nicht gelesen werden.</string>
+    <string name="help_flag_level_recently_changed">Kürzlich geändert: Die Stufe wurde kurz vor dem Start gewechselt.</string>
+    <string name="help_flag_uncalibrated">Nicht kalibriert: Die Werte sind nur relativ dB(A).</string>
+
+    <string name="help_audibility_title">Hörbarkeitsstufen</string>
+    <string name="help_audibility_text">Stufen nach Differenz ΔL zum Hintergrund „Aus“ am selben Ort: ab 3 dB wahrnehmbar, ab 5 dB deutlich, ab 10 dB dominant (etwa doppelt so laut). Die Schwellen sind Faustregeln. Unterschiede gelten nur als belastbar, wenn sie statistisch klar sind.</string>
 </resources>
