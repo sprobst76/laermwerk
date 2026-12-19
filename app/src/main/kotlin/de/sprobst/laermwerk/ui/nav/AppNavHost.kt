@@ -152,6 +152,7 @@ fun AppNavHost(
         composable<MeasuringRoute> {
             MeasuringScreen(
                 stateFlow = container.measurementController.state,
+                spectrogramFlow = container.measurementController.spectrogram,
                 onAbort = { container.measurementActions.abort() },
                 onFinished = { id ->
                     // Floor and calibration runs end in the calibration flow, not the normal result screen.

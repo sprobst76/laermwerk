@@ -27,6 +27,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import de.sprobst.laermwerk.dsp.spectrum.SpectrogramAccumulator
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -81,6 +83,14 @@ class MeasurementController(
     private val _state = MutableStateFlow<MeasurementState>(MeasurementState.Idle)
     val state: StateFlow<MeasurementState> = _state.asStateFlow()
 
+    private val _spectrogram = MutableStateFlow<List<FloatArray>>(emptyList())
+
+    /**
+     * Live "Soundteppich": the newest [SPECTROGRAM_COLUMNS] third-octave columns (oldest first, one per 250 ms,
+     * [ThirdOctaveBands.COUNT] dBFS values each). Display only; cleared at every start.
+     */
+    val spectrogram: StateFlow<List<FloatArray>> = _spectrogram.asStateFlow()
+
     private val lock = Any()
     private var job: Job? = null
 
@@ -98,6 +108,7 @@ class MeasurementController(
         val req = request.normalized()
         currentRequest = req
         _state.value = MeasurementState.Countdown(req.countdownS, req.countdownS)
+        _spectrogram.value = emptyList()
         val j = scope.launch { run(req) }
         job = j
         // Covers a job cancelled before its body ran (run() handles every other path itself).
@@ -143,7 +154,11 @@ class MeasurementController(
                 }
 
                 val targetFrames = { fs: Int -> ((req.durationS + DISCARD_S) * fs).toLong() }
-                val pipeline = Pipeline(targetFrames) { analysed, fs, live, offset ->
+                val onColumn = { col: DoubleArray ->
+                    val f = FloatArray(col.size) { col[it].toFloat() }
+                    _spectrogram.update { (it + listOf(f)).takeLast(SPECTROGRAM_COLUMNS) }
+                }
+                val pipeline = Pipeline(targetFrames, onColumn) { analysed, fs, live, offset ->
                     // CAS so a late block can never overwrite Finishing/Failed set by another thread.
                     val cur = _state.value
                     if (cur is MeasurementState.Running) {
@@ -305,12 +320,14 @@ class MeasurementController(
      */
     private class Pipeline(
         private val targetFrames: (Int) -> Long,
+        private val onColumn: (DoubleArray) -> Unit,
         private val onProgress: (analysed: Long, fs: Int, live: Double, offset: Double?) -> Unit,
     ) : CaptureListener {
         val done = CompletableDeferred<Outcome>()
 
         @Volatile private var analyzer: MeasurementAnalyzer? = null
         @Volatile private var offset: Double? = null
+        private var spectrogram: SpectrogramAccumulator? = null
         @Volatile var reportJson: String? = null
             private set
         private var analysed = 0L
@@ -318,6 +335,7 @@ class MeasurementController(
 
         fun attach(a: MeasurementAnalyzer, calibrationOffset: Double?) {
             target = targetFrames(a.fs)
+            spectrogram = SpectrogramAccumulator(a.fs, onColumn = onColumn)
             offset = calibrationOffset
             analyzer = a // volatile write publishes target/offset
         }
@@ -330,7 +348,10 @@ class MeasurementController(
             val a = analyzer ?: return // blocks before attach() are warm-up and dropped
             if (done.isCompleted) return
             val n = minOf(count.toLong(), target - analysed).toInt()
-            if (n > 0) a.process(data, n)
+            if (n > 0) {
+                a.process(data, n)
+                spectrogram?.push(data, n)
+            }
             advance(a, n)
         }
 
@@ -338,7 +359,10 @@ class MeasurementController(
             val a = analyzer ?: return
             if (done.isCompleted) return
             val n = minOf(count.toLong(), target - analysed).toInt()
-            if (n > 0) a.process(data, n)
+            if (n > 0) {
+                a.process(data, n)
+                spectrogram?.push(data, n)
+            }
             advance(a, n)
         }
 
@@ -363,6 +387,9 @@ class MeasurementController(
     companion object {
         /** Warm-up discarded by the analyzer (plan C4). */
         const val DISCARD_S = 1.0
+
+        /** Columns kept for the live spectrogram: 120 x 250 ms = the last 30 s. */
+        const val SPECTROGRAM_COLUMNS = 120
 
         /** Level changes closer than this before the start flag LEVEL_RECENTLY_CHANGED (plan C19). */
         const val LEVEL_SETTLE_MS = 120_000L

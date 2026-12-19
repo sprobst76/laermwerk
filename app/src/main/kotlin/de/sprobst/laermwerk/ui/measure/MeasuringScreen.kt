@@ -51,8 +51,11 @@ fun MeasuringScreen(
     onFinished: (Long) -> Unit,
     onClose: () -> Unit,
     onNewMeasurement: () -> Unit,
+    /** Live spectrogram columns; null hides the "Soundteppich". */
+    spectrogramFlow: StateFlow<List<FloatArray>>? = null,
 ) {
     val state by stateFlow.collectAsState()
+    val spectrogram = spectrogramFlow?.collectAsState()?.value
     var confirmAbort by rememberSaveable { mutableStateOf(false) }
 
     KeepScreenOn(state.isActive)
@@ -71,6 +74,7 @@ fun MeasuringScreen(
             onAbort = onAbort,
             onClose = onClose,
             onNewMeasurement = onNewMeasurement,
+            spectrogram = spectrogram,
             modifier = Modifier.padding(padding),
         )
     }
@@ -102,6 +106,7 @@ fun MeasuringContent(
     onClose: () -> Unit,
     onNewMeasurement: () -> Unit,
     modifier: Modifier = Modifier,
+    spectrogram: List<FloatArray>? = null,
 ) {
     // Scrollable so that nothing (e.g. the abort button) is cut off in landscape; still centred
     // vertically when everything fits.
@@ -152,6 +157,7 @@ fun MeasuringContent(
                     textAlign = TextAlign.Center,
                 )
                 val fraction = if (state.durationS > 0) (state.elapsedS / state.durationS).toFloat() else 0f
+                if (spectrogram != null) SpectrogramView(spectrogram)
                 LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                 val remaining = ceil((state.durationS - state.elapsedS).coerceAtLeast(0.0)).roundToInt()
                 Text(

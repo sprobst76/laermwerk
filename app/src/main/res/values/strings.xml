@@ -313,4 +313,7 @@
     <string name="loud_quick_saved">Als zu laut markiert. Details unter „Markierungen“ ergänzen.</string>
     <string name="home_loud_list">Markierungen</string>
     <string name="loud_edit_hint">Eintrag antippen, um Ort, Bewertung oder Notiz zu ergänzen.</string>
+    <!-- Live spectrogram -->
+    <string name="spectrogram_description">Soundteppich: Frequenz nach oben, Zeit nach rechts, Farbe zeigt den relativen Pegel der letzten 30 Sekunden.</string>
+    <string name="spectrogram_time_axis">Letzte 30 s (rechts: jetzt), Farbe relativ zum lautesten Wert, nicht in dB(A)</string>
 </resources>

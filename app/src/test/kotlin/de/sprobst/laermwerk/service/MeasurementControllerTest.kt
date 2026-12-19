@@ -1,5 +1,6 @@
 package de.sprobst.laermwerk.service
 
+import de.sprobst.laermwerk.dsp.spectrum.ThirdOctaveBands
 import de.sprobst.laermwerk.audio.CaptureFailure
 import de.sprobst.laermwerk.audio.CaptureFormat
 import de.sprobst.laermwerk.audio.CaptureListener
@@ -227,6 +228,27 @@ class MeasurementControllerTest {
         val m = store.inserted.single()
         assertEquals(HaStatus.UNKNOWN, m.haStatus)
         assertTrue(Validity.has(m.flags, ValidityFlag.HA_UNKNOWN))
+    }
+
+    @Test
+    fun liveSpectrogramIsFilledDuringMeasurementAndClearedOnNextStart() = runBlocking {
+        val c = controller()
+        assertTrue(c.spectrogram.value.isEmpty())
+        c.start(request(countdown = 1))
+        assertTrue(c.awaitTerminal() is MeasurementState.Finished)
+        val cols = c.spectrogram.value
+        // 31 s of audio -> ~122 columns, capped at the newest SPECTROGRAM_COLUMNS
+        assertEquals(MeasurementController.SPECTROGRAM_COLUMNS, cols.size)
+        val last = cols.last()
+        assertEquals(ThirdOctaveBands.COUNT, last.size)
+        assertEquals(ThirdOctaveBands.indexOf(0), last.indices.maxBy { last[it] }) // 1 kHz sine
+        c.reset()
+        c.start(request(countdown = 5))
+        withTimeout(5_000) { c.state.first { it is MeasurementState.Countdown } }
+        assertTrue(c.spectrogram.value.size < MeasurementController.SPECTROGRAM_COLUMNS)
+        c.abort()
+        c.awaitTerminal()
+        Unit
     }
 
     @Test
