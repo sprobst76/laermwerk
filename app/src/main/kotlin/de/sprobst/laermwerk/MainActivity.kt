@@ -3,28 +3,33 @@ package de.sprobst.laermwerk
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import de.sprobst.laermwerk.audio.CaptureSource
-import de.sprobst.laermwerk.ui.diagnostics.DiagnosticsScreen
+import androidx.activity.enableEdgeToEdge
+import de.sprobst.laermwerk.data.LaermwerkDatabase
+import de.sprobst.laermwerk.ui.nav.AppNavHost
+import de.sprobst.laermwerk.ui.nav.DiagnosticsRoute
+import de.sprobst.laermwerk.ui.nav.HomeRoute
+import de.sprobst.laermwerk.ui.theme.LaermwerkTheme
 
 class MainActivity : ComponentActivity() {
+    private val container by lazy { AppContainer(LaermwerkDatabase.create(applicationContext)) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Debug entry until navigation exists (T14):
+        enableEdgeToEdge()
+        // Debug entry point, starts directly in the diagnostics screen:
         // adb shell am start -n de.sprobst.laermwerk/.MainActivity --es screen diagnostics
         //   [--es diag_source UNPROCESSED|VOICE_RECOGNITION] [--ez diag_autostart true]
-        val showDiagnostics = intent?.getStringExtra(EXTRA_SCREEN) == "diagnostics"
-        val diagSource = intent?.getStringExtra(EXTRA_DIAG_SOURCE)
-            ?.let { name -> CaptureSource.entries.firstOrNull { it.name == name } }
-        val diagAutoStart = intent?.getBooleanExtra(EXTRA_DIAG_AUTOSTART, false) ?: false
+        val startDestination = if (intent?.getStringExtra(EXTRA_SCREEN) == "diagnostics") {
+            DiagnosticsRoute(
+                source = intent?.getStringExtra(EXTRA_DIAG_SOURCE),
+                autoStart = intent?.getBooleanExtra(EXTRA_DIAG_AUTOSTART, false) ?: false,
+            )
+        } else {
+            HomeRoute
+        }
         setContent {
-            MaterialTheme {
-                if (showDiagnostics) {
-                    DiagnosticsScreen(initialOverride = diagSource, autoStart = diagAutoStart)
-                } else {
-                    Text("Laermwerk")
-                }
+            LaermwerkTheme {
+                AppNavHost(container = container, startDestination = startDestination)
             }
         }
     }

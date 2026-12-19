@@ -1,0 +1,86 @@
+package de.sprobst.laermwerk.ui.home
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import de.sprobst.laermwerk.R
+import de.sprobst.laermwerk.ui.nav.AppScaffold
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val DATE_FORMAT: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", Locale.GERMANY)
+
+@Composable
+fun HomeScreen(
+    viewModel: HomeViewModel,
+    onMeasure: () -> Unit,
+    onLoudMark: () -> Unit,
+    onCompare: () -> Unit,
+    onOpenResult: (Long) -> Unit,
+) {
+    val recent by viewModel.recent.collectAsState()
+    AppScaffold(title = stringResource(R.string.app_name), onBack = null) { padding ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Button(onClick = onMeasure, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.home_measure))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = onLoudMark, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.home_loud_mark))
+                }
+                OutlinedButton(onClick = onCompare, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.home_compare))
+                }
+            }
+            Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium)
+            if (recent.isEmpty()) {
+                Text(stringResource(R.string.home_recent_empty), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                LazyColumn {
+                    items(recent, key = { it.id }) { item ->
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenResult(item.id) }
+                                .padding(vertical = 10.dp),
+                        ) {
+                            Text(
+                                stringResource(
+                                    R.string.home_recent_item,
+                                    DATE_FORMAT.format(Instant.ofEpochMilli(item.startedAt).atZone(ZoneId.systemDefault())),
+                                    item.placeName,
+                                    item.laeqDbfs,
+                                ),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+    }
+}

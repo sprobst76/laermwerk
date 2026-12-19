@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lärmwerk</string>
+    <string name="back">Zurück</string>
+    <string name="placeholder_title">In Arbeit</string>
+    <string name="placeholder_text">Dieser Bereich folgt in einem späteren Schritt.</string>
+
+    <string name="nav_measuring">Messung läuft</string>
+    <string name="nav_result">Ergebnis</string>
+    <string name="nav_compare">Vergleich</string>
+    <string name="nav_loud_mark">Zu laut</string>
+    <string name="nav_calibration">Kalibrierung</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_help">Hilfe</string>
+    <string name="nav_diagnostics">Diagnose</string>
+
+    <string name="home_measure">Messung</string>
+    <string name="home_loud_mark">Zu laut</string>
+    <string name="home_compare">Vergleich</string>
+    <string name="home_recent">Letzte Messungen</string>
+    <string name="home_recent_empty">Noch keine Messungen.</string>
+    <string name="home_recent_item">%1$s, %2$s: LAeq %3$.1f dBFS</string>
+
+    <string name="setup_title">Messung vorbereiten</string>
+    <string name="setup_place">Ort</string>
+    <string name="setup_level">Stufe</string>
+    <string name="setup_level_ha">Wie in HA</string>
+    <string name="setup_level_ha_hint">Noch nicht verfügbar, folgt mit der Home-Assistant-Anbindung.</string>
+    <string name="setup_duration">Dauer: %1$s</string>
+    <string name="setup_countdown">Vor dem Start läuft ein Countdown von %1$d Sekunden.</string>
+    <string name="setup_start">Messung starten</string>
+
+    <string name="level_off">Aus</string>
+    <string name="level_reduced">Reduziert</string>
+    <string name="level_normal">Normal</string>
+    <string name="level_party">Party</string>
+</resources>

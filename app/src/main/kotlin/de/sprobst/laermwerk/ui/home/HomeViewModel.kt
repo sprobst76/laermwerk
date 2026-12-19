@@ -1,0 +1,45 @@
+package de.sprobst.laermwerk.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import de.sprobst.laermwerk.data.Measurement
+import de.sprobst.laermwerk.data.MeasurementRepository
+import de.sprobst.laermwerk.data.MeasurementStatus
+import de.sprobst.laermwerk.data.PlaceRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+/** One row of the "last measurements" list. */
+data class RecentMeasurement(
+    val id: Long,
+    val startedAt: Long,
+    val placeName: String,
+    val laeqDbfs: Double,
+)
+
+class HomeViewModel(
+    measurements: MeasurementRepository,
+    places: PlaceRepository,
+) : ViewModel() {
+    /** The most recent SAVED measurements; drafts are not shown until the user confirms them. */
+    val recent: StateFlow<List<RecentMeasurement>> = combine(
+        measurements.observeMeasurements(),
+        places.observeAll(),
+    ) { all, placeList ->
+        val names = placeList.associate { it.id to it.name }
+        all.filter { it.status == MeasurementStatus.SAVED }
+            .sortedByDescending { it.startedAt }
+            .take(RECENT_LIMIT)
+            .map { it.toRecent(names) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    private fun Measurement.toRecent(names: Map<Long, String>) =
+        RecentMeasurement(id, startedAt, names[placeId].orEmpty(), laeqDbfs)
+
+    companion object {
+        const val RECENT_LIMIT = 5
+        private const val STOP_TIMEOUT_MS = 5_000L
+    }
+}
