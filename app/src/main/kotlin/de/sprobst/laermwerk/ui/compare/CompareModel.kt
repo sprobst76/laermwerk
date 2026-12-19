@@ -136,6 +136,22 @@ object CompareModel {
         )
     }
 
+    /** Shortest bar (fraction of the full width) so that even the lowest group stays visible. */
+    const val MIN_BAR_FRACTION = 0.15f
+
+    /**
+     * Bar lengths (0..1) for the group means, normalised to the shown min..max range, so negative
+     * relative dBFS values (no calibration) still differ visibly. The lowest bar gets
+     * [MIN_BAR_FRACTION], the highest 1.0; identical values give equal full-length bars.
+     */
+    fun barFractions(means: List<Double>): List<Float> {
+        if (means.isEmpty()) return emptyList()
+        val lo = means.min()
+        val hi = means.max()
+        if (hi - lo < 1e-9) return means.map { 1f }
+        return means.map { MIN_BAR_FRACTION + (1f - MIN_BAR_FRACTION) * ((it - lo) / (hi - lo)).toFloat() }
+    }
+
     /** Rows of one level across places (quick view "Stufe X: Orte im Vergleich"). */
     fun forLevel(rows: List<CompareRow>, level: NoiseLevel): List<CompareRow> = rows.filter { it.level == level }
 }

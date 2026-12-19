@@ -96,10 +96,9 @@ private fun CompareBars(rows: List<CompareRow>) {
     val barColor = MaterialTheme.colorScheme.primary
     val boundColor = barColor.copy(alpha = 0.4f)
     val description = stringResource(R.string.compare_chart_description)
-    val lo = rows.minOf { it.mean } - 5.0
-    val hi = rows.maxOf { it.mean }
+    val fractions = CompareModel.barFractions(rows.map { it.mean })
     Column(modifier = Modifier.semantics { contentDescription = description }) {
-        rows.forEach { row ->
+        rows.forEachIndexed { index, row ->
             val title = stringResource(
                 R.string.compare_row_title,
                 row.placeName,
@@ -107,11 +106,10 @@ private fun CompareBars(rows: List<CompareRow>) {
             )
             Text(title, style = MaterialTheme.typography.labelMedium)
             Canvas(modifier = Modifier.fillMaxWidth().height(14.dp)) {
-                val fraction = if (hi > lo) ((row.mean - lo) / (hi - lo)).toFloat() else 1f
                 drawRect(
                     color = if (row.upperBound) boundColor else barColor,
                     topLeft = Offset.Zero,
-                    size = Size(size.width * fraction.coerceIn(0.02f, 1f), size.height),
+                    size = Size(size.width * fractions[index], size.height),
                 )
             }
         }

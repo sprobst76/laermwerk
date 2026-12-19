@@ -147,4 +147,19 @@ class CompareModelTest {
         assertFalse(row(rows, 1, NoiseLevel.REDUCED).comparison!!.robust)
         assertNotNull(row(rows, 1, NoiseLevel.REDUCED).comparison)
     }
+
+    @Test
+    fun barFractionsStretchNegativeRelativeValuesWithMinimumLength() {
+        val f = CompareModel.barFractions(listOf(-79.0, -78.8, -60.0))
+        assertEquals(CompareModel.MIN_BAR_FRACTION, f[0], 1e-6f)
+        assertEquals(1f, f[2], 1e-6f)
+        assertTrue(f[0] < f[1] && f[1] < f[2])
+        assertTrue("range is used, not just a tiny sliver", f[2] - f[0] > 0.8f)
+    }
+
+    @Test
+    fun barFractionsEqualValuesAndEmpty() {
+        assertEquals(listOf(1f, 1f), CompareModel.barFractions(listOf(-50.0, -50.0)))
+        assertTrue(CompareModel.barFractions(emptyList()).isEmpty())
+    }
 }
