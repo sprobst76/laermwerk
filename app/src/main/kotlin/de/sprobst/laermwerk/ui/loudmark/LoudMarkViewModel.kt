@@ -12,6 +12,7 @@ import de.sprobst.laermwerk.ha.WebhookResult
 import de.sprobst.laermwerk.service.HaSnapshot
 import de.sprobst.laermwerk.service.HaStateSource
 import de.sprobst.laermwerk.service.NoOpHaStateSource
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -72,8 +73,13 @@ class LoudMarkViewModel(
     fun save(placeId: Long?, rating: Int?, note: String?) {
         require(rating == null || rating in RATING_RANGE) { "rating must be 1..5" }
         val at = now()
-        viewModelScope.launch {
-            val snapshot = runCatching { ha.read() }.getOrDefault(HaSnapshot(HaStatus.UNKNOWN))
+        // NonCancellable: the HA read can take seconds; leaving the screen meanwhile must not lose the mark.
+        viewModelScope.launch(NonCancellable) {
+            val snapshot = try {
+                ha.read()
+            } catch (_: Exception) {
+                HaSnapshot(HaStatus.UNKNOWN)
+            }
             val mark = LoudMark(
                 at = at,
                 placeId = placeId,

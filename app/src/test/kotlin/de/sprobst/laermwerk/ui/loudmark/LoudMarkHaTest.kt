@@ -11,6 +11,7 @@ import de.sprobst.laermwerk.service.HaSnapshot
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import android.os.Looper
+import androidx.lifecycle.viewmodel.initializer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -68,6 +69,29 @@ class LoudMarkHaTest {
         pumpUntil { vm.webhookResult.value != null }
         assertEquals(WebhookResult.Sent, vm.webhookResult.value)
         assertEquals(WebhookType.LOUD_MARK, pushed.single().type)
+    }
+
+    @Test
+    fun `mark is stored even if the screen is left during the HA read`() {
+        val store = androidx.lifecycle.ViewModelStore()
+        val factory = androidx.lifecycle.viewmodel.viewModelFactory {
+            initializer {
+                LoudMarkViewModel(
+                    marks, PlaceRepository(db), now = { 2_000L },
+                    ha = {
+                        // Slow HA read off the (paused) main looper.
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Thread.sleep(300) }
+                        HaSnapshot(HaStatus.OK, level = "PARTY")
+                    },
+                )
+            }
+        }
+        val vm = androidx.lifecycle.ViewModelProvider.create(store, factory)[LoudMarkViewModel::class]
+        vm.save(null, null, null)
+        store.clear() // back navigation clears the ViewModel while HA is still being read
+        val mark = awaitMarks().single()
+        assertEquals(2_000L, mark.at)
+        assertEquals("PARTY", mark.haLevel)
     }
 
     @Test
