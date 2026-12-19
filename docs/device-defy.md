@@ -93,3 +93,13 @@ as `SPEAKER_MIC_NS`, indication only).
 
 Single device, single 5 s sample at a quiet room level, no acoustic reference, no SPL calibration.
 Only the framework state and formats are established, not the signal path behaviour.
+
+## Downloads export on release v0.1.0 (2026-12-19, later)
+
+- Backed up app data via `run-as ... tar`, uninstalled the debug-signed build (CI and local debug keystores differ),
+  installed release APK `v0.1.0` (sha256 OK), restored `databases/` and `files/datastore/`. Data intact (3 recent
+  measurements, "5 unbestätigte Messungen" shown).
+- "In Downloads speichern": toast "3 Dateien in Download/Laermwerk gespeichert"; files on device:
+  `laermwerk-<ts>.json`, `laermwerk-messungen-<ts>.csv`, `laermwerk-markierungen-<ts>.csv`. CSV has `purpose`,
+  `placeName`; JSON has `exportInfo` (appVersion 0.1.0). Result: **passed**.
+- Note: from now on the installed app is CI-signed; future CI releases update in place, local debug builds do not.
