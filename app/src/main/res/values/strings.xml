@@ -34,4 +34,18 @@
     <string name="level_reduced">Reduziert</string>
     <string name="level_normal">Normal</string>
     <string name="level_party">Party</string>
+
+    <string name="loud_add">Zu laut markieren</string>
+    <string name="loud_list_title">Markierungen</string>
+    <string name="loud_empty">Noch keine Markierungen.</string>
+    <string name="loud_place">Ort</string>
+    <string name="loud_place_none">Kein Ort</string>
+    <string name="loud_rating">Bewertung (optional)</string>
+    <string name="loud_rating_none">Keine Bewertung</string>
+    <string name="loud_note">Notiz (optional)</string>
+    <string name="loud_save">Speichern</string>
+    <string name="loud_cancel">Abbrechen</string>
+    <string name="loud_no_place">ohne Ort</string>
+    <string name="loud_item_title">%1$s, %2$s</string>
+    <string name="loud_item_rating">Bewertung %1$d von 5</string>
 </resources>

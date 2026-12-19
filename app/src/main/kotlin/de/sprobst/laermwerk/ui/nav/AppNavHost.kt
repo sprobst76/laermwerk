@@ -19,6 +19,8 @@ import de.sprobst.laermwerk.ui.diagnostics.DiagnosticsScreen
 import de.sprobst.laermwerk.ui.home.HomeScreen
 import de.sprobst.laermwerk.ui.home.HomeViewModel
 import de.sprobst.laermwerk.ui.measure.MeasureSetupScreen
+import de.sprobst.laermwerk.ui.loudmark.LoudMarkScreen
+import de.sprobst.laermwerk.ui.loudmark.LoudMarkViewModel
 import de.sprobst.laermwerk.ui.measure.MeasureSetupViewModel
 import de.sprobst.laermwerk.ui.settings.SettingsScreen
 
@@ -74,7 +76,14 @@ fun AppNavHost(
             PlaceholderScreen(stringResource(R.string.nav_compare)) { navController.popBackStack() }
         }
         composable<LoudMarkRoute> {
-            PlaceholderScreen(stringResource(R.string.nav_loud_mark)) { navController.popBackStack() }
+            val viewModel: LoudMarkViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        LoudMarkViewModel(container.loudMarkRepository, container.placeRepository)
+                    }
+                },
+            )
+            LoudMarkScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
         composable<CalibrationRoute> {
             PlaceholderScreen(stringResource(R.string.nav_calibration)) { navController.popBackStack() }
