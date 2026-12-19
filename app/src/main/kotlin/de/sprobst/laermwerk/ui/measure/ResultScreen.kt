@@ -36,6 +36,7 @@ import de.sprobst.laermwerk.data.NoiseLevel
 import de.sprobst.laermwerk.dsp.analysis.ValidityFlag
 import de.sprobst.laermwerk.service.MeasurementRequest
 import de.sprobst.laermwerk.ui.help.helpTextRes
+import de.sprobst.laermwerk.ui.common.HaTexts
 import de.sprobst.laermwerk.ui.nav.AppScaffold
 import java.time.Instant
 import java.time.ZoneId
@@ -250,7 +251,7 @@ private fun HaSection(m: Measurement) {
     Text(stringResource(R.string.result_ha_title), style = MaterialTheme.typography.titleMedium)
     val unknown = stringResource(R.string.result_value_unknown)
     if (m.haLevelStart == null && m.haLevelEnd == null && m.relVentStart == null && m.bypassStart == null) {
-        Text(stringResource(R.string.result_ha_none, m.haStatus.name))
+        Text(stringResource(R.string.result_ha_none, stringResource(HaTexts.haStatus(m.haStatus))))
         return
     }
     Text(stringResource(R.string.result_ha_level, m.haLevelStart ?: unknown, m.haLevelEnd ?: unknown))

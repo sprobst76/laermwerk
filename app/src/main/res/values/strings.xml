@@ -140,7 +140,13 @@
     <string name="result_ha_level">Stufe: Start %1$s, Ende %2$s</string>
     <string name="result_ha_vent">Rel. Lüftung: Start %1$s, Ende %2$s</string>
     <string name="result_ha_bypass">Bypass: Start %1$s, Ende %2$s</string>
-    <string name="result_ha_none">Keine Home-Assistant-Daten (Status %1$s)</string>
+    <string name="result_ha_none">Keine Home-Assistant-Daten (%1$s)</string>
+    <string name="ha_status_ok">Verbindung in Ordnung</string>
+    <string name="ha_status_unknown">Zustand unbekannt</string>
+    <string name="ha_status_unauthorized">Token abgelehnt</string>
+    <string name="ha_status_timeout">Zeitüberschreitung</string>
+    <string name="ha_status_unreachable">nicht erreichbar</string>
+    <string name="ha_status_disabled">Home Assistant nicht eingerichtet</string>
     <string name="result_value_unknown">unbekannt</string>
     <string name="result_bypass_on">an</string>
     <string name="result_bypass_off">aus</string>

@@ -2,6 +2,7 @@ package de.sprobst.laermwerk.ui.common
 
 import androidx.annotation.StringRes
 import de.sprobst.laermwerk.R
+import de.sprobst.laermwerk.data.HaStatus
 import de.sprobst.laermwerk.ha.HaError
 import de.sprobst.laermwerk.ha.WebhookFailure
 import de.sprobst.laermwerk.ha.WebhookResult
@@ -18,6 +19,16 @@ object HaTexts {
             WebhookFailure.TIMEOUT -> R.string.webhook_failed_timeout
             WebhookFailure.UNREACHABLE -> R.string.webhook_failed_unreachable
         }
+    }
+
+    @StringRes
+    fun haStatus(status: HaStatus): Int = when (status) {
+        HaStatus.OK -> R.string.ha_status_ok
+        HaStatus.UNKNOWN -> R.string.ha_status_unknown
+        HaStatus.UNAUTHORIZED -> R.string.ha_status_unauthorized
+        HaStatus.TIMEOUT -> R.string.ha_status_timeout
+        HaStatus.UNREACHABLE -> R.string.ha_status_unreachable
+        HaStatus.DISABLED -> R.string.ha_status_disabled
     }
 
     @StringRes
