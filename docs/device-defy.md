@@ -112,3 +112,12 @@ Only the framework state and formats are established, not the signal path behavi
 - One-tap "Zu laut" on Home (R2 L1): toast shown, mark appears at once as "ohne Ort"; tapping the entry opens the dialog,
   Schlafzimmer + rating 3 saved, timestamp unchanged. Result: **passed**. The test mark (20:52) remains in the app data.
 - Lasting fix: a fixed signing keystore as GitHub secret (see `docs/RELEASE.md`); needs Stefan's decision.
+
+## Release v0.1.2: live spectrogram (2026-12-19)
+
+- Installed via backup / uninstall / install / restore (see v0.1.1). A 30 s measurement at the Defy shows the scrolling
+  third-octave "Soundteppich" (31.5 Hz .. 8 kHz, newest column right, colour relative to the loudest cell): after 16 s about
+  half the width is filled, low frequencies dominate the room noise. The measurement ends normally and the draft result is
+  shown (LAeq -46.5 dB(A) relative); this test draft remains among the unconfirmed measurements.
+- Not checked yet: look with a real signal (tone/pink noise) and in landscape.
+
