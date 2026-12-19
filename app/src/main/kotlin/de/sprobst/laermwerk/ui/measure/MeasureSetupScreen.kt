@@ -51,23 +51,28 @@ fun MeasureSetupScreen(
 
             Text(stringResource(R.string.setup_level), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = state.useHa,
+                    onClick = { viewModel.selectHaLevel() },
+                    enabled = state.haLookup == HaLevelLookup.AVAILABLE,
+                    label = { Text(stringResource(R.string.setup_level_ha)) },
+                )
                 NoiseLevel.entries.forEach { level ->
                     FilterChip(
-                        selected = level == state.level,
+                        selected = !state.useHa && level == state.level,
                         onClick = { viewModel.selectLevel(level) },
                         label = { Text(stringResource(levelLabel(level))) },
                     )
                 }
-                // Placeholder until the Home Assistant level mapping exists (plan 2.7).
-                FilterChip(
-                    selected = false,
-                    onClick = {},
-                    enabled = false,
-                    label = { Text(stringResource(R.string.setup_level_ha)) },
-                )
             }
+            val haLevel = state.haLevel
             Text(
-                stringResource(R.string.setup_level_ha_hint),
+                when {
+                    state.haLookup == HaLevelLookup.LOADING -> stringResource(R.string.setup_level_ha_loading)
+                    haLevel != null ->
+                        stringResource(R.string.setup_level_ha_current, stringResource(levelLabel(haLevel)))
+                    else -> stringResource(R.string.setup_level_ha_hint)
+                },
                 style = MaterialTheme.typography.bodySmall,
             )
 
