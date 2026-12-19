@@ -31,6 +31,12 @@ class MainActivityStartTest {
     }
 
     @Test
+    fun launcherLabelUsesUmlaut() {
+        val app = org.robolectric.RuntimeEnvironment.getApplication()
+        assertEquals("Lärmwerk", app.packageManager.getApplicationLabel(app.applicationInfo).toString())
+    }
+
+    @Test
     fun plainLaunchOpensHome() {
         assertEquals(HomeRoute, MainActivity.startDestination(Intent(), debuggable = true))
         assertEquals(HomeRoute, MainActivity.startDestination(null, debuggable = true))
