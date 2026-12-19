@@ -66,6 +66,29 @@ as `SPEAKER_MIC_NS`, indication only).
 3. For unattended probes: the phone must stay unlocked (e.g. `svc power stayon true` after one
    manual unlock, or longer screen timeout), otherwise runs end in the PIN lock screen.
 
+## NS-Drift-Messung 2026-12-19
+
+- Source: pink noise played by Stefan from an external speaker (constant), phone about 30 cm in front.
+  Level not controlled, no reference SPL.
+- Conditions: diagnostics screen, VOICE_RECOGNITION, 48 kHz FLOAT, device unlocked (`stayon true`),
+  120 s from log (`LaermwerkDiag leq1s_dbfs`, 129 values logged, first 120 used). The installed app was
+  the earlier local debug build, not the v0.1.0 release APK (see below).
+- Leq per 10 s block (dBFS): -38.6, -40.8, -40.0, -40.5, -40.5, -41.1, -40.9, -40.1, -39.8, -40.9, -39.3, -39.6.
+- Mean level (energetic): -40.1 dBFS. Std of block Leq 0.71 dB, std of 1 s values 1.64 dB.
+  First 60 s vs last 60 s: -40.16 vs -40.04 dBFS.
+- Drift (max-min of 12 blocks): **2.42 dB**. By the criterion (<= 0.5 dB) this is "NS suspected".
+- Assessment: criterion formally failed. But the series has no monotonic trend (halves equal within
+  0.12 dB), the largest deviation is the first block (-38.6), the rest fluctuates by about +-1 dB.
+  This pattern fits an uncontrolled source/room (speaker pink noise, 1 s values with 1.6 dB std)
+  at least as well as adaptive suppression. Neither confirmed nor excluded.
+- Limits: single run, source not verified to be stationary (no reference mic), no frozen-level
+  check, no second source (UNPROCESSED falls back anyway). Linearity (3 steps of -10 dB) not
+  done, only Stefan changes the volume. A repeat with a steadier source or longer run would be needed.
+- v0.1.0 release APK: sha256 OK, but `adb install -r` failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`
+  (signature differs from the installed debug build). Not uninstalled (data kept), so the Downloads
+  export ("In Downloads speichern") could not be checked; the installed build only has the share
+  sheet export.
+
 ## Limits of this evidence
 
 Single device, single 5 s sample at a quiet room level, no acoustic reference, no SPL calibration.
