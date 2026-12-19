@@ -34,6 +34,37 @@ class UrlGuardTest {
         }
     }
 
+    /** Bypass attempts: the host the request really goes to must be the one that is checked. */
+    private val bypasses = mapOf(
+        // userinfo: the real host is after '@'
+        "http://192.168.1.5@evil.example.com" to false,
+        "http://evil.example.com@192.168.1.5" to true,
+        "http://user:pw@ha.local:8123" to true,
+        // leading zeros can be read as octal by some resolvers (010 = 8 -> public 8.x.x.x)
+        "http://010.1.1.1" to false,
+        "http://192.168.001.010" to false,
+        "http://0x0a.1.1.1" to false,
+        "http://167772161" to false, // 10.0.0.1 as a decimal integer
+        "http://10.0.0.1.nip.io" to false,
+        // IPv6 (including IPv4-mapped) is not treated as local; https stays allowed
+        "http://[fd00::1]" to false,
+        "http://[::ffff:8.8.8.8]" to false,
+        "https://[fd00::1]:8123" to true,
+        // IDN / punycode: only the suffix counts, a public name stays public
+        "http://xn--bcher-kva.example" to false,
+        "http://bücher.local" to true,
+        "http://ha.local." to true,
+        "http://localhost" to false,
+        "http://127.0.0.1" to false,
+    )
+
+    @Test
+    fun bypassAttempts() {
+        for ((url, expected) in bypasses) {
+            assertEquals("url=$url", expected, UrlGuard.isAllowed(url))
+        }
+    }
+
     @Test
     fun distinguishesRejections() {
         assertEquals(UrlGuard.Result.CleartextNotAllowed, UrlGuard.check("http://example.com"))

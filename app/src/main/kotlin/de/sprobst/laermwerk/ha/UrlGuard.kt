@@ -45,6 +45,8 @@ object UrlGuard {
         for (i in 0 until 4) {
             val p = parts[i]
             if (p.isEmpty() || p.length > 3 || !p.all { it in '0'..'9' }) return null
+            // "010" is octal 8 for inet_aton-style resolvers: 010.1.1.1 would really be public 8.1.1.1.
+            if (p.length > 1 && p[0] == '0') return null
             val v = p.toInt()
             if (v > 255) return null
             out[i] = v
