@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,26 +24,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import de.sprobst.laermwerk.R
 
 /** Permissions the app asks for at runtime, with the API level from which each one exists. */
-enum class AppPermission(val manifestName: String, val minSdk: Int, val explanation: String) {
+enum class AppPermission(val manifestName: String, val minSdk: Int, @StringRes val explanation: Int) {
     RecordAudio(
         Manifest.permission.RECORD_AUDIO, 1,
-        "Lärmwerk braucht den Zugriff auf das Mikrofon, um den Schallpegel zu messen. " +
-            "Die Aufnahme wird nicht gespeichert.",
+        R.string.perm_expl_record,
     ),
     PostNotifications(
         Manifest.permission.POST_NOTIFICATIONS, Build.VERSION_CODES.TIRAMISU,
-        "Während einer Messung zeigt Lärmwerk eine Benachrichtigung an, damit die Messung " +
-            "auch bei ausgeschaltetem Bildschirm weiterläuft.",
+        R.string.perm_expl_notifications,
     ),
     LocalNetwork(
         "android.permission.ACCESS_LOCAL_NETWORK", 37,
-        "Für die Verbindung zu Home Assistant im lokalen Netzwerk braucht Lärmwerk den " +
-            "Zugriff auf Geräte im lokalen Netz.",
+        R.string.perm_expl_local_network,
     ),
     ;
 
@@ -66,12 +66,12 @@ fun PermissionExplanation(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(permission.explanation)
+        Text(stringResource(permission.explanation))
         if (permanentlyDenied) {
-            Text("Die Berechtigung wurde dauerhaft abgelehnt. Bitte in den App-Einstellungen aktivieren.")
-            Button(onClick = onOpenSettings) { Text("App-Einstellungen öffnen") }
+            Text(stringResource(R.string.perm_permanently_denied))
+            Button(onClick = onOpenSettings) { Text(stringResource(R.string.perm_open_settings)) }
         } else {
-            Button(onClick = onRequest) { Text("Berechtigung erteilen") }
+            Button(onClick = onRequest) { Text(stringResource(R.string.perm_grant)) }
         }
     }
 }

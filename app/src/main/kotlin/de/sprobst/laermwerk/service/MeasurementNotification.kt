@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import de.sprobst.laermwerk.R
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -26,40 +27,44 @@ object MeasurementNotification {
         val nm = context.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Laufende Messung", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Zeigt Countdown und Fortschritt einer laufenden Lärmmessung"
+            NotificationChannel(
+                CHANNEL_ID,
+                context.getString(R.string.notif_channel_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                description = context.getString(R.string.notif_channel_desc)
                 setShowBadge(false)
             },
         )
     }
 
     /** Text shown for [state]; also used to skip redundant notification updates. */
-    fun text(state: MeasurementState): String = when (state) {
-        is MeasurementState.Countdown -> "Start in ${state.secondsLeft} s"
+    fun text(context: Context, state: MeasurementState): String = when (state) {
+        is MeasurementState.Countdown -> context.getString(R.string.notif_countdown, state.secondsLeft)
         is MeasurementState.Running -> {
             val level = if (state.liveLafDbfs.isFinite()) {
                 val offset = state.calibrationOffsetDb
                 val v = String.format(Locale.GERMANY, "%.1f", state.liveLafDbfs + (offset ?: 0.0))
-                if (offset != null) " · $v dB(A)" else " · $v dB(A) rel."
+                context.getString(if (offset != null) R.string.notif_level_calibrated else R.string.notif_level_relative, v)
             } else {
                 ""
             }
             "${clock(state.elapsedS.toInt())} / ${clock(state.durationS)}$level"
         }
-        MeasurementState.Finishing -> "Auswertung …"
-        MeasurementState.Idle, is MeasurementState.Finished, is MeasurementState.Failed -> "Messung beendet"
+        MeasurementState.Finishing -> context.getString(R.string.notif_finishing)
+        MeasurementState.Idle, is MeasurementState.Finished, is MeasurementState.Failed -> context.getString(R.string.notif_done)
     }
 
     fun build(context: Context, state: MeasurementState): Notification {
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("Lärmwerk-Messung")
-            .setContentText(text(state))
+            .setContentTitle(context.getString(R.string.notif_title))
+            .setContentText(text(context, state))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_SERVICE)
             .addAction(
-                Notification.Action.Builder(null as Icon?, "Abbrechen", abortIntent(context)).build(),
+                Notification.Action.Builder(null as Icon?, context.getString(R.string.notif_abort), abortIntent(context)).build(),
             )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)

@@ -23,7 +23,7 @@ class PermissionGateTest {
         rule.setContent {
             PermissionGate(AppPermission.RecordAudio) { Text("protected") }
         }
-        rule.onNodeWithText(AppPermission.RecordAudio.explanation).assertIsDisplayed()
+        rule.onNodeWithText(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().getString(AppPermission.RecordAudio.explanation)).assertIsDisplayed()
         rule.onNodeWithText("Berechtigung erteilen").assertIsDisplayed()
         rule.onNodeWithText("protected").assertDoesNotExist()
     }

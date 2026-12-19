@@ -80,7 +80,7 @@ class MeasurementService : Service() {
         observer = scope.launch {
             controller.state.collect { state ->
                 if (state.isActive) {
-                    val text = MeasurementNotification.text(state)
+                    val text = MeasurementNotification.text(this@MeasurementService, state)
                     val now = android.os.SystemClock.elapsedRealtime()
                     if (text != lastText && MeasurementNotification.updateDue(lastNotifyMs, now)) {
                         lastText = text

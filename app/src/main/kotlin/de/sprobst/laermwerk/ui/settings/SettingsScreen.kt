@@ -1,6 +1,7 @@
 package de.sprobst.laermwerk.ui.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.annotation.StringRes
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -105,7 +106,7 @@ fun SettingsScreen(
     val settings by settingsRepository.observe().collectAsState(initial = AppSettings())
     val places by placeRepository.observeAll().collectAsState(initial = emptyList())
     var secrets by remember { mutableStateOf(SecretsState(tokenSet = false, webhookIdSet = false)) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) { secrets = readSecretsState(secretStore) }
 
@@ -130,7 +131,7 @@ fun SettingsScreen(
         onSave = { new ->
             scope.launch {
                 error = runCatching { settingsRepository.save(new) }
-                    .fold(onSuccess = { null }, onFailure = { "Speichern fehlgeschlagen." })
+                    .fold(onSuccess = { null }, onFailure = { R.string.settings_err_save })
                 if (new.haBaseUrl != null && !isGranted(context, AppPermission.LocalNetwork)) {
                     localNetworkLauncher.launch(AppPermission.LocalNetwork.manifestName)
                 }
@@ -151,13 +152,13 @@ fun SettingsScreen(
         onPlaceAdd = { name ->
             scope.launch {
                 error = runCatching { placeRepository.add(name, sortOrder = places.size) }
-                    .fold(onSuccess = { null }, onFailure = { "Ort konnte nicht angelegt werden." })
+                    .fold(onSuccess = { null }, onFailure = { R.string.settings_err_place_add })
             }
         },
         onPlaceRename = { place, name ->
             scope.launch {
                 error = runCatching { placeRepository.update(place.copy(name = name)) }
-                    .fold(onSuccess = { null }, onFailure = { "Ort konnte nicht umbenannt werden." })
+                    .fold(onSuccess = { null }, onFailure = { R.string.settings_err_place_rename })
             }
         },
         onPlaceDelete = { place ->
@@ -165,7 +166,7 @@ fun SettingsScreen(
                 error = runCatching { placeRepository.delete(place) }
                     .fold(
                         onSuccess = { null },
-                        onFailure = { "Ort wird von Messungen verwendet und kann nicht gelöscht werden." },
+                        onFailure = { R.string.settings_err_place_delete },
                     )
             }
         },
@@ -190,8 +191,8 @@ private data class SettingsForm(
     val countdownText: String,
     val webhookEnabled: Boolean,
 ) {
-    /** Returns the settings, or a German error message for the first invalid input. */
-    fun validate(): Pair<AppSettings?, String?> {
+    /** Returns the settings, or the string resource of the error message for the first invalid input. */
+    fun validate(): Pair<AppSettings?, Int?> {
         val duration = durationText.trim().toIntOrNull()
         val countdown = countdownText.trim().toIntOrNull()
         val url = haUrl.trim()
@@ -199,13 +200,13 @@ private data class SettingsForm(
             .map { it.trim() }
         return when {
             duration == null || duration !in AppSettings.DURATION_RANGE_S ->
-                null to "Messdauer: ganze Zahl von 30 bis 300 s."
+                null to R.string.settings_err_duration
             countdown == null || countdown !in AppSettings.COUNTDOWN_RANGE_S ->
-                null to "Countdown: ganze Zahl von 5 bis 30 s."
+                null to R.string.settings_err_countdown
             url.isNotEmpty() && !(url.startsWith("http://") || url.startsWith("https://")) ->
-                null to "HA-URL muss mit http:// oder https:// beginnen."
+                null to R.string.settings_err_url
             entities.any { it.isNotEmpty() && !AppSettings.isValidEntityId(it) } ->
-                null to "Entity-ID muss das Format domain.objekt haben (z. B. sensor.laermwerk_stufe)."
+                null to R.string.settings_err_entity
             else -> runCatching {
                 AppSettings(
                     haBaseUrl = url.ifEmpty { null },
@@ -219,7 +220,7 @@ private data class SettingsForm(
                     countdownS = countdown,
                     webhookEnabled = webhookEnabled,
                 )
-            }.fold(onSuccess = { it to null }, onFailure = { null to "Eingaben sind ungültig." })
+            }.fold(onSuccess = { it to null }, onFailure = { null to R.string.settings_err_invalid })
         }
     }
 
@@ -252,7 +253,7 @@ fun SettingsContent(
     onPlaceRename: (Place, String) -> Unit,
     onPlaceDelete: (Place) -> Unit,
     modifier: Modifier = Modifier,
-    errorMessage: String? = null,
+    @StringRes errorMessage: Int? = null,
     onTestConnection: ((AppSettings) -> Unit)? = null,
     testLines: List<String> = emptyList(),
     testRunning: Boolean = false,
@@ -269,29 +270,29 @@ fun SettingsContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Einstellungen", style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.settings_title), style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
 
-        Text("Home Assistant", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_ha_section), style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
         OutlinedTextField(
             value = form.haUrl,
             onValueChange = { form = form.copy(haUrl = it) },
-            label = { Text("HA-URL (z. B. http://192.168.1.10:8123)") },
+            label = { Text(stringResource(R.string.settings_ha_url)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         SecretRow(
-            label = "Long-Lived Access Token",
+            label = R.string.settings_secret_token,
             isSet = secrets.tokenSet,
             onSet = { onSecretSet(SecretId.HA_TOKEN, it) },
             onClear = { onSecretClear(SecretId.HA_TOKEN) },
         )
-        EntityField("Entity: Lärmstufe", form.levelEntity) { form = form.copy(levelEntity = it) }
-        EntityField("Entity: rel. Lüftung (%)", form.relVentEntity) { form = form.copy(relVentEntity = it) }
-        EntityField("Entity: Bypass", form.bypassEntity) { form = form.copy(bypassEntity = it) }
-        EntityField("Entity: Innentemperatur (optional)", form.indoorTempEntity) {
+        EntityField(R.string.settings_entity_level, form.levelEntity) { form = form.copy(levelEntity = it) }
+        EntityField(R.string.settings_entity_relvent, form.relVentEntity) { form = form.copy(relVentEntity = it) }
+        EntityField(R.string.settings_entity_bypass, form.bypassEntity) { form = form.copy(bypassEntity = it) }
+        EntityField(R.string.settings_entity_indoor, form.indoorTempEntity) {
             form = form.copy(indoorTempEntity = it)
         }
-        EntityField("Entity: Außentemperatur (optional)", form.outdoorTempEntity) {
+        EntityField(R.string.settings_entity_outdoor, form.outdoorTempEntity) {
             form = form.copy(outdoorTempEntity = it)
         }
 
@@ -304,23 +305,23 @@ fun SettingsContent(
             testLines.forEach { Text(it) }
         }
 
-        Text("Level-Mapping (HA-Zustand je Stufe)", style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.settings_level_mapping), style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
         NoiseLevel.entries.forEach { level ->
             OutlinedTextField(
                 value = form.levelStates[level].orEmpty(),
                 onValueChange = { form = form.copy(levelStates = form.levelStates + (level to it)) },
-                label = { Text(level.germanLabel()) },
+                label = { Text(stringResource(level.germanLabel())) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
 
         HorizontalDivider()
-        Text("Messung", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_measurement_section), style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
         OutlinedTextField(
             value = form.durationText,
             onValueChange = { form = form.copy(durationText = it) },
-            label = { Text("Messdauer in s (30–300)") },
+            label = { Text(stringResource(R.string.settings_duration_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
@@ -328,20 +329,20 @@ fun SettingsContent(
         OutlinedTextField(
             value = form.countdownText,
             onValueChange = { form = form.copy(countdownText = it) },
-            label = { Text("Countdown in s (5–30)") },
+            label = { Text(stringResource(R.string.settings_countdown_label)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
         )
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text("Webhook an HA senden", modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.settings_webhook_send), modifier = Modifier.weight(1f))
             Switch(
                 checked = form.webhookEnabled,
                 onCheckedChange = { form = form.copy(webhookEnabled = it) },
             )
         }
         SecretRow(
-            label = "Webhook-ID",
+            label = R.string.settings_secret_webhook,
             isSet = secrets.webhookIdSet,
             onSet = { onSecretSet(SecretId.WEBHOOK_ID, it) },
             onClear = { onSecretClear(SecretId.WEBHOOK_ID) },
@@ -349,27 +350,27 @@ fun SettingsContent(
 
         val message = validationError ?: errorMessage
         if (message != null) {
-            Text(message, color = androidx.compose.material3.MaterialTheme.colorScheme.error)
+            Text(stringResource(message), color = androidx.compose.material3.MaterialTheme.colorScheme.error)
         }
         Button(
             onClick = { validSettings?.let(onSave) },
             enabled = validSettings != null,
             modifier = Modifier.fillMaxWidth(),
-        ) { Text("Speichern") }
+        ) { Text(stringResource(R.string.common_save)) }
 
         HorizontalDivider()
-        Text("Orte", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_places_section), style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
         places.forEach { place ->
             Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(place.name, modifier = Modifier.weight(1f))
-                TextButton(onClick = { renameTarget = place }) { Text("Umbenennen") }
-                TextButton(onClick = { onPlaceDelete(place) }) { Text("Löschen") }
+                TextButton(onClick = { renameTarget = place }) { Text(stringResource(R.string.settings_rename)) }
+                TextButton(onClick = { onPlaceDelete(place) }) { Text(stringResource(R.string.common_delete)) }
             }
         }
         OutlinedTextField(
             value = newPlaceName,
             onValueChange = { newPlaceName = it },
-            label = { Text("Neuer Ort") },
+            label = { Text(stringResource(R.string.settings_new_place)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -379,14 +380,14 @@ fun SettingsContent(
                 newPlaceName = ""
             },
             enabled = newPlaceName.isNotBlank(),
-        ) { Text("Ort hinzufügen") }
+        ) { Text(stringResource(R.string.settings_place_add)) }
     }
 
     renameTarget?.let { target ->
         var name by remember(target) { mutableStateOf(target.name) }
         AlertDialog(
             onDismissRequest = { renameTarget = null },
-            title = { Text("Ort umbenennen") },
+            title = { Text(stringResource(R.string.settings_place_rename_title)) },
             text = {
                 OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true)
             },
@@ -397,19 +398,19 @@ fun SettingsContent(
                         renameTarget = null
                     },
                     enabled = name.isNotBlank(),
-                ) { Text("Speichern") }
+                ) { Text(stringResource(R.string.common_save)) }
             },
-            dismissButton = { TextButton(onClick = { renameTarget = null }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { renameTarget = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }
 
 @Composable
-private fun EntityField(label: String, value: String, onChange: (String) -> Unit) {
+private fun EntityField(@StringRes label: Int, value: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
-        label = { Text(label) },
+        label = { Text(stringResource(label)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -420,24 +421,27 @@ private fun EntityField(label: String, value: String, onChange: (String) -> Unit
  * that starts empty and is cleared after saving.
  */
 @Composable
-private fun SecretRow(label: String, isSet: Boolean, onSet: (String) -> Unit, onClear: () -> Unit) {
+private fun SecretRow(@StringRes label: Int, isSet: Boolean, onSet: (String) -> Unit, onClear: () -> Unit) {
     var editing by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(
-                text = if (isSet) "$label: ••••••••  (gesetzt)" else "$label: nicht gesetzt",
+                text = stringResource(
+                    if (isSet) R.string.settings_secret_set else R.string.settings_secret_unset,
+                    stringResource(label),
+                ),
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = { editing = !editing }) { Text("Ändern") }
-            if (isSet) TextButton(onClick = onClear) { Text("Löschen") }
+            TextButton(onClick = { editing = !editing }) { Text(stringResource(R.string.settings_change)) }
+            if (isSet) TextButton(onClick = onClear) { Text(stringResource(R.string.common_delete)) }
         }
         if (editing) {
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it },
-                label = { Text("Neuer Wert") },
+                label = { Text(stringResource(R.string.settings_new_value)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -451,16 +455,17 @@ private fun SecretRow(label: String, isSet: Boolean, onSet: (String) -> Unit, on
                         editing = false
                     },
                     enabled = input.isNotBlank(),
-                ) { Text("Speichern") }
-                TextButton(onClick = { input = ""; editing = false }) { Text("Abbrechen") }
+                ) { Text(stringResource(R.string.common_save)) }
+                TextButton(onClick = { input = ""; editing = false }) { Text(stringResource(R.string.common_cancel)) }
             }
         }
     }
 }
 
-private fun NoiseLevel.germanLabel(): String = when (this) {
-    NoiseLevel.OFF -> "Stufe Aus"
-    NoiseLevel.REDUCED -> "Stufe Reduziert"
-    NoiseLevel.NORMAL -> "Stufe Normal"
-    NoiseLevel.PARTY -> "Stufe Party"
+@StringRes
+private fun NoiseLevel.germanLabel(): Int = when (this) {
+    NoiseLevel.OFF -> R.string.level_label_off
+    NoiseLevel.REDUCED -> R.string.level_label_reduced
+    NoiseLevel.NORMAL -> R.string.level_label_normal
+    NoiseLevel.PARTY -> R.string.level_label_party
 }

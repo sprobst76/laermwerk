@@ -147,7 +147,7 @@ Legende: **erfüllt** / **teilweise** / **fehlt**. "R2-Fix" = in diesem Review b
 | L6 | Temperatur-Entities werden nicht gespeichert | offen |
 | L7 | Vergleich mittelt kalibrierte und unkalibrierte bzw. verschiedene Formate/Quellen in einer Gruppe | behoben (eigene Zeile je Kalibrierstatus, Hintergrund nur aus gleichem Status) |
 | L8 | Wiederholen nutzt Default-Countdown (10 s) statt Einstellung | **behoben** (`7235e09`) |
-| L9 | Viele deutsche UI-Texte hart im Kotlin-Code statt `strings.xml` (Settings, PermissionGate, Notification, Diagnose) | offen (Konsistenz; Umlaute korrekt) |
+| L9 | Viele deutsche UI-Texte hart im Kotlin-Code statt `strings.xml` (Settings, PermissionGate, Notification, Diagnose) | behoben für Settings, PermissionGate, Benachrichtigung (Diagnose-Screen bleibt bewusst hart, Entwickleransicht) |
 | L10 | Ergebnis zeigt HA-Stufe/Status als Enum-Namen ("NORMAL", "DISABLED") | **behoben** (`56b1945`) |
 | L11 | Einstellungen speichern `http://` zu öffentlichem Host ohne Warnung; Ablehnung erst beim Zugriff (INVALID_URL) | offen |
 | L12 | POST_NOTIFICATIONS (API ≥ 33) blockiert den Messstart; nach Erteilen in den App-Einstellungen kein Neu-Check beim Zurückkehren | offen (Defy API 30 nicht betroffen) |
