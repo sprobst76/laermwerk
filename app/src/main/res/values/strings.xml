@@ -2,8 +2,6 @@
 <resources>
     <string name="app_name">Lärmwerk</string>
     <string name="back">Zurück</string>
-    <string name="placeholder_title">In Arbeit</string>
-    <string name="placeholder_text">Dieser Bereich folgt in einem späteren Schritt.</string>
 
     <string name="nav_measuring">Messung läuft</string>
     <string name="nav_result">Ergebnis</string>

@@ -58,8 +58,8 @@ import de.sprobst.laermwerk.ui.permissions.PermissionGate
 import de.sprobst.laermwerk.ui.settings.SettingsScreen
 
 /**
- * Navigation graph of the app. Screens owned by later tasks (T15 measuring/result, T16 loud mark,
- * T19 compare, T17 calibration, T13b settings, T18 help) are placeholders here and get replaced in place.
+ * Navigation graph of the app. Diagnostics is only reachable through the debug intent
+ * (see [de.sprobst.laermwerk.MainActivity.startDestination]).
  */
 @Composable
 fun AppNavHost(

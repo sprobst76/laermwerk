@@ -31,8 +31,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.audio.AudioCapture
 import de.sprobst.laermwerk.audio.CaptureFailure
 import de.sprobst.laermwerk.audio.CaptureInitException
@@ -121,7 +123,7 @@ fun DiagnosticsScreen(initialOverride: CaptureSource? = null, autoStart: Boolean
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("Diagnose", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.nav_diagnostics), style = MaterialTheme.typography.titleLarge)
         Text("PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED = $property")
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             FilterChip(selected = override == null, onClick = { override = null }, label = { Text("Auto") }, enabled = !running)
