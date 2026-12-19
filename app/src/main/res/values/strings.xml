@@ -52,7 +52,7 @@
     <string name="loud_item_rating">Bewertung %1$d von 5</string>
 
     <string name="help_accuracy_title">Genauigkeit</string>
-    <string name="help_accuracy_text">Die App eignet sich zum Vergleichen: gleicher Ort, gleiches Gerät, gleiche Stufe-Abfolge. Die Werte zeigen Unterschiede zwischen Messungen. Sie sind kein geeichtes Messergebnis und belegen keine Einhaltung von Grenzwerten.</string>
+    <string name="help_accuracy_text">Ein Handy-Mikrofon ist kein kalibriertes Messgerät: Frequenzgang, Richtwirkung und Empfindlichkeit unterscheiden sich von Handy zu Handy, und die Hersteller bearbeiten das Audiosignal. Die App eignet sich zum Vergleichen von Orten und Lüftungsstufen mit demselben Handy im selben Aufbau (Unterschiede ab etwa 3 dB(A)). Sie eignet sich nicht als Nachweis gegenüber einem Grenzwert. Für Schlafräume wird oft ein Richtwert von etwa 25 dB(A) genannt; diesen vor der Verwendung prüfen. Für einen Nachweis ein Schallpegelmessgerät der Klasse 2 mieten oder leihen.</string>
     <string name="help_floor_text">Handy-Mikrofone haben ein Eigenrauschen. Die Messgrenze liegt typisch bei etwa 28 bis 34 dB(A). Leisere Werte sind nicht zuverlässig messbar und werden nur als Obergrenze angezeigt.</string>
     <string name="help_uncalibrated_text">Ohne Kalibrierung sind Werte nur relativ (dB(A) relativ). Eine Kalibrierung mit Referenzgerät macht die absoluten Werte belastbarer.</string>
 

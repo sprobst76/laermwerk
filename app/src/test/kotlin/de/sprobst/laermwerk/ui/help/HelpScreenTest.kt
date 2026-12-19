@@ -37,6 +37,17 @@ class HelpScreenTest {
         }
     }
 
+    /** Spec §6: every element of the accuracy statement must be in the help text. */
+    @Test
+    fun accuracyStatementCoversSpecSection6() {
+        val text = resources.getString(de.sprobst.laermwerk.R.string.help_accuracy_text)
+        listOf(
+            "kein kalibriertes Messgerät", "Frequenzgang", "Richtwirkung", "bearbeiten das Audiosignal",
+            "demselben Handy im selben Aufbau", "3 dB(A)", "nicht als Nachweis", "25 dB(A)",
+            "vor der Verwendung prüfen", "Klasse 2", "mieten oder leihen",
+        ).forEach { assertTrue("missing \"$it\" in accuracy text", text.contains(it)) }
+    }
+
     @Test
     fun helpScreenShowsAccuracySectionGuideAndFlags() {
         composeRule.setContent {
