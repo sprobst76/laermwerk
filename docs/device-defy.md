@@ -128,3 +128,11 @@ Only the framework state and formats are established, not the signal path behavi
 - Home (uiautomator + Screenshot): Statuskarte „Lüftungsgerät · Normal, 1 dB unter „Aus““, großes „Zu laut“, „Messung starten“, Verlauf mit Differenzen; Ort „Gerät“ heißt jetzt „Lüftungsgerät“ (Umbenennung beim Öffnen der DB, Daten blieben erhalten).
 - Messscreen: ganze dB mit Hinweis „Vergleichswert (dB, unkalibriert)“, Soundteppich 200 dp mit Farbskala.
 - Ergebnis: Notizfelder da, „Position“ getippt und mit Speichern übernommen. Fehler in v0.2.0: ein Entwurf bekam keine Differenz („Noch kein Vergleich“, obwohl ein gespeichertes „Aus“ existierte); in v0.2.1 behoben und am Gerät bestätigt („2 dB unter „Aus““ bei Aus/Normal ohne echte Stufenänderung, also nur Rauschen).
+
+## v0.3.0 (K2: Messreihe, Room v3) auf dem Defy, 2026-12-20
+- Gleicher Weg (Sichern, Deinstallieren, Installieren, Zurückspielen, `pm grant RECORD_AUDIO`). Migration 2 -> 3 auf echten Daten: `PRAGMA user_version` = 3, Tabellen `series` und `change` vorhanden, alle 13 alten Messungen unverändert (`seriesId` NULL), Home zeigt den Verlauf wie vorher.
+- Messreihe: Setup-Screen (Ort, Position, umgekehrte Reihenfolge, „15 Messungen, etwa 15 Minuten“), Start zeigt „0 von 15“ mit dem Hinweis, die Lüftung auf „Aus“ zu stellen; Countdown, „Messung läuft: 24 von 60 s“, danach automatisch gespeichert („1 von 15“, „Messung 2 von 3“, kein Stufenwechsel-Hinweis). Nach `am force-stop` und Neustart bietet Home „Messreihe fortsetzen“ mit demselben Stand an. „Reihe beenden“ setzt den Zustand ABORTED, die gespeicherte Messung bleibt im Verlauf.
+- Export nach Downloads (`adb pull`): `formatVersion` 2, `appVersion` 0.3.0, Messung mit `seriesId` 1 und `seriesStep` 0 (SAVED), `series` mit Zustand ABORTED, Ort, Position „Test K2“ und 5 Planschritten. Leere Listen werden erst ab dem Folgecommit immer geschrieben (`encodeDefaults`).
+- Nicht geprüft: ganze Reihe über alle Stufen (nur der erste Lauf), Stufenwechsel-Hinweis auf dem Gerät, abgelehnter Lauf auf dem Gerät (nur per Test), Querformat.
+- Testdaten von mir auf dem Defy: eine gespeicherte Aus-Messung aus der Reihe (20.12., 10:54, Position „Test K2“) und die abgebrochene Reihe.
+

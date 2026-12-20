@@ -28,6 +28,8 @@ object JsonExporter {
     private val json = Json {
         prettyPrint = true
         explicitNulls = true
+        // Empty lists (series, changes) and null links stay visible, so the layout of format version 2 is stable.
+        encodeDefaults = true
     }
 
     fun export(

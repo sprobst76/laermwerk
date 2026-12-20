@@ -263,10 +263,14 @@ class ExportTest {
 
     @Test
     fun oldVersion1FilesWithoutNewFieldsStillParse() {
-        val old = JsonExporter.export(
+        val current = JsonExporter.export(
             measurements = listOf(measurement()), loudMarks = emptyList(), appVersion = "0.2.1", zone = berlin,
             exportedAtMillis = 0L, placeNames = livingRoom,
-        ).replace("\"seriesId\": null,", "").replace("\"seriesStep\": null,", "")
+        )
+        // Empty lists stay in the file so the layout does not depend on the data.
+        assertTrue(current.contains("\"series\": []"))
+        assertTrue(current.contains("\"changes\": []"))
+        val old = current.replace("\"seriesId\": null,", "").replace("\"seriesStep\": null,", "")
             .replace("\"formatVersion\": 2", "\"formatVersion\": 1")
         val doc = JsonExporter.parse(old)
         assertEquals(1, doc.exportInfo.formatVersion)
