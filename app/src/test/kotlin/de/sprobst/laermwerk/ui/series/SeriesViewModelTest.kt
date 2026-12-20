@@ -59,6 +59,13 @@ class SeriesViewModelTest {
     @After
     fun tearDown() {
         runBlocking { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin() }
+        // A Room query started by a cancelled collector may still be queued; let both executors drain first so it
+        // cannot report "connection pool is closed" into the next test.
+        for (executor in listOf(db.queryExecutor, db.transactionExecutor)) {
+            val drained = java.util.concurrent.CountDownLatch(1)
+            executor.execute { drained.countDown() }
+            drained.await(5, java.util.concurrent.TimeUnit.SECONDS)
+        }
         db.close()
     }
 
