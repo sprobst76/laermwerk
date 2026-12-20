@@ -62,6 +62,7 @@ class AppNavHostTest {
 
     @Test
     fun homeToSettingsAndBack() {
+        composeRule.onNodeWithText("Mehr").performClick()
         composeRule.onNodeWithText("Einstellungen").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("Ort hinzufügen").fetchSemanticsNodes().isNotEmpty()
@@ -69,7 +70,7 @@ class AppNavHostTest {
         composeRule.onNodeWithText("Ort hinzufügen").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("Zurück").performClick()
-        composeRule.onNodeWithText("Letzte Messungen").assertIsDisplayed()
+        composeRule.onNodeWithText("Verlauf").assertIsDisplayed()
     }
 
     @After
@@ -80,11 +81,11 @@ class AppNavHostTest {
 
     @Test
     fun homeToSetupAndBack() {
-        composeRule.onNodeWithText("Letzte Messungen").assertIsDisplayed()
-        composeRule.onNodeWithText("Vergleich").assertIsDisplayed()
+        composeRule.onNodeWithText("Verlauf").assertIsDisplayed()
+        composeRule.onNodeWithText("Mehr").assertIsDisplayed()
         composeRule.onNodeWithText("Zu laut").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Messung").performClick()
+        composeRule.onNodeWithText("Messung starten").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("Messung vorbereiten").fetchSemanticsNodes().isNotEmpty()
         }
@@ -92,14 +93,14 @@ class AppNavHostTest {
         composeRule.onNodeWithText("Messung starten").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("Zurück").performClick()
-        composeRule.onNodeWithText("Letzte Messungen").assertIsDisplayed()
+        composeRule.onNodeWithText("Verlauf").assertIsDisplayed()
     }
 
     @Test
     fun setupShowsDefaultPlaceAndDuration() {
-        composeRule.onNodeWithText("Messung").performClick()
+        composeRule.onNodeWithText("Messung starten").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("Gerät").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Lüftungsgerät").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Dauer: 2:00 min").assertIsDisplayed()
         composeRule.onNodeWithText("Wie in HA").assertIsDisplayed()

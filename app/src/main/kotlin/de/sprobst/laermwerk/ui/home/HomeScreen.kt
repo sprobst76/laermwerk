@@ -3,27 +3,39 @@ package de.sprobst.laermwerk.ui.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.sprobst.laermwerk.R
+import de.sprobst.laermwerk.ui.common.labelRes
+import de.sprobst.laermwerk.ui.measure.Delta
 import de.sprobst.laermwerk.ui.measure.ResultModel
 import de.sprobst.laermwerk.ui.nav.AppScaffold
 import java.time.Instant
@@ -33,6 +45,9 @@ import java.util.Locale
 
 private val DATE_FORMAT: DateTimeFormatter =
     DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", Locale.GERMANY)
+
+private fun formatTime(millis: Long): String =
+    DATE_FORMAT.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
 
 @Composable
 fun HomeScreen(
@@ -56,73 +71,167 @@ fun HomeScreen(
 ) {
     val recent by viewModel.recent.collectAsState()
     val draftCount by viewModel.draftCount.collectAsState()
-    AppScaffold(title = stringResource(R.string.app_name), onBack = null) { padding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (draftCount > 0) {
-                Card(onClick = onDrafts, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        if (draftCount == 1) {
-                            stringResource(R.string.home_drafts_one)
-                        } else {
-                            stringResource(R.string.home_drafts, draftCount)
+    var menuOpen by remember { mutableStateOf(false) }
+    val haptic = LocalHapticFeedback.current
+
+    AppScaffold(
+        title = stringResource(R.string.app_name),
+        onBack = null,
+        actions = {
+            TextButton(onClick = { menuOpen = true }) { Text(stringResource(R.string.home_more)) }
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                val entries = listOf(
+                    R.string.home_compare to onCompare,
+                    R.string.home_loud_list to onLoudMarkList,
+                    R.string.nav_settings to onSettings,
+                    R.string.home_calibration to onCalibration,
+                    R.string.nav_help to onHelp,
+                    R.string.home_export to onExport,
+                    R.string.home_export_downloads to onSaveDownloads,
+                )
+                entries.forEach { (label, action) ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(label)) },
+                        onClick = {
+                            menuOpen = false
+                            action()
                         },
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.titleMedium,
                     )
                 }
             }
-            Button(onClick = onMeasure, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_measure))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = onLoudMark, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.home_loud_mark))
+        },
+    ) { padding ->
+        // One scrolling list: nothing is cut off on small screens or in landscape.
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { StatusCard(recent.firstOrNull(), onOpenResult) }
+            item {
+                Button(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onLoudMark()
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ),
+                ) {
+                    Text(stringResource(R.string.home_loud_mark), style = MaterialTheme.typography.headlineSmall)
                 }
-                OutlinedButton(onClick = onCompare, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.home_compare))
+            }
+            item {
+                Button(onClick = onMeasure, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+                    Text(stringResource(R.string.home_measure_start), style = MaterialTheme.typography.titleLarge)
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onSettings) { Text(stringResource(R.string.nav_settings)) }
-                TextButton(onClick = onLoudMarkList) { Text(stringResource(R.string.home_loud_list)) }
-                TextButton(onClick = onCalibration) { Text(stringResource(R.string.home_calibration)) }
-                TextButton(onClick = onHelp) { Text(stringResource(R.string.nav_help)) }
-                TextButton(onClick = onExport) { Text(stringResource(R.string.home_export)) }
-                TextButton(onClick = onSaveDownloads) { Text(stringResource(R.string.home_export_downloads)) }
-            }
-            Text(stringResource(R.string.home_recent), style = MaterialTheme.typography.titleMedium)
-            if (recent.isEmpty()) {
-                Text(stringResource(R.string.home_recent_empty), style = MaterialTheme.typography.bodyMedium)
-            } else {
-                LazyColumn {
-                    items(recent, key = { it.id }) { item ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onOpenResult(item.id) }
-                                .padding(vertical = 10.dp),
-                        ) {
-                            Text(
-                                stringResource(
-                                    if (item.calibrationOffsetDb != null) {
-                                        R.string.home_recent_item
-                                    } else {
-                                        R.string.home_recent_item_relative
-                                    },
-                                    DATE_FORMAT.format(Instant.ofEpochMilli(item.startedAt).atZone(ZoneId.systemDefault())),
-                                    item.placeName,
-                                    ResultModel.formatLevel(item.laeqDbfs, item.calibrationOffsetDb),
-                                ),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        }
-                        HorizontalDivider()
+            if (draftCount > 0) {
+                item {
+                    TextButton(onClick = onDrafts, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            if (draftCount == 1) {
+                                stringResource(R.string.home_drafts_one)
+                            } else {
+                                stringResource(R.string.home_drafts, draftCount)
+                            },
+                        )
                     }
                 }
             }
+            item { Text(stringResource(R.string.home_history_title), style = MaterialTheme.typography.titleMedium) }
+            if (recent.isEmpty()) {
+                item { Text(stringResource(R.string.home_empty_hint), style = MaterialTheme.typography.bodyMedium) }
+            } else {
+                items(recent, key = { it.id }) { item ->
+                    HistoryRow(item, onOpenResult)
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
+}
+
+/** Headline of a measurement: the difference to "Aus" with the audibility word; details are secondary. */
+@Composable
+private fun deltaHeadline(delta: Delta): String {
+    val rounded = String.format(Locale.GERMANY, "%.0f", kotlin.math.abs(delta.deltaDb))
+    return when {
+        delta.atLeast -> stringResource(R.string.home_delta_atleast, rounded)
+        delta.deltaDb >= 0 -> stringResource(R.string.home_delta_headline, rounded)
+        else -> stringResource(R.string.home_delta_headline_negative, rounded)
+    }
+}
+
+@Composable
+private fun StatusCard(item: RecentMeasurement?, onOpenResult: (Long) -> Unit) {
+    if (item == null) return
+    Card(
+        onClick = { onOpenResult(item.id) },
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.home_status_title), style = MaterialTheme.typography.labelLarge)
+            Text(
+                stringResource(R.string.home_place_level, item.placeName, stringResource(item.level.labelRes())),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            val delta = item.delta
+            when {
+                delta != null -> {
+                    Text(
+                        deltaHeadline(delta),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        stringResource(R.string.home_delta_words, stringResource(delta.audibility.labelRes())),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                item.level == de.sprobst.laermwerk.data.NoiseLevel.OFF ->
+                    Text(stringResource(R.string.home_is_off_reference), style = MaterialTheme.typography.titleMedium)
+                else -> Text(stringResource(R.string.home_delta_none), style = MaterialTheme.typography.bodyMedium)
+            }
+            Text(formatTime(item.startedAt), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(item: RecentMeasurement, onOpenResult: (Long) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onOpenResult(item.id) }
+            .heightIn(min = 56.dp)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.home_place_level, item.placeName, stringResource(item.level.labelRes())),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                stringResource(
+                    if (item.calibrationOffsetDb != null) {
+                        R.string.home_history_detail
+                    } else {
+                        R.string.home_history_detail_relative
+                    },
+                    formatTime(item.startedAt),
+                    ResultModel.formatLevel(item.laeqDbfs, item.calibrationOffsetDb),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        item.delta?.let {
+            Text(deltaHeadline(it), style = MaterialTheme.typography.titleSmall)
         }
     }
 }

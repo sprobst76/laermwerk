@@ -36,7 +36,7 @@ abstract class LaermwerkDatabase : RoomDatabase() {
         const val FILE_NAME = "laermwerk.db"
 
         /** Built-in places, inserted once when the database is created. */
-        val DEFAULT_PLACE_NAMES = listOf("Gerät", "Zuluft-Ventil", "Abluft-Ventil", "Schlafzimmer")
+        val DEFAULT_PLACE_NAMES = listOf("Lüftungsgerät", "Zuluft-Ventil", "Abluft-Ventil", "Schlafzimmer")
 
         fun create(context: Context): LaermwerkDatabase =
             Room.databaseBuilder(context, LaermwerkDatabase::class.java, FILE_NAME)
@@ -54,6 +54,12 @@ abstract class LaermwerkDatabase : RoomDatabase() {
 }
 
 private object DefaultPlacesCallback : RoomDatabase.Callback() {
+    /** K1: the built-in place "Gerät" (the ventilation unit) is shown as "Lüftungsgerät"; display name only. */
+    override fun onOpen(db: SupportSQLiteDatabase) {
+        super.onOpen(db)
+        db.execSQL("UPDATE place SET name = 'Lüftungsgerät' WHERE builtIn = 1 AND name = 'Gerät'")
+    }
+
     override fun onCreate(db: SupportSQLiteDatabase) {
         super.onCreate(db)
         LaermwerkDatabase.DEFAULT_PLACE_NAMES.forEachIndexed { index, name ->

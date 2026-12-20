@@ -312,6 +312,21 @@
     <!-- One-tap "Zu laut" (R2 L1) -->
     <string name="loud_quick_saved">Als zu laut markiert. Details unter „Markierungen“ ergänzen.</string>
     <string name="home_loud_list">Markierungen</string>
+    <!-- Home (K1): headline is the difference to "Aus" -->
+    <string name="home_measure_start">Messung starten</string>
+    <string name="home_more">Mehr</string>
+    <string name="home_status_title">Zuletzt gemessen</string>
+    <string name="home_delta_headline">+%1$s dB über „Aus“</string>
+    <string name="home_delta_headline_negative">%1$s dB unter „Aus“</string>
+    <string name="home_delta_atleast">mindestens +%1$s dB über „Aus“</string>
+    <string name="home_delta_words">etwa: %1$s (Faustregel)</string>
+    <string name="home_delta_none">Noch kein Vergleich: „Aus“ am selben Ort fehlt</string>
+    <string name="home_is_off_reference">Referenz „Aus“</string>
+    <string name="home_history_title">Verlauf</string>
+    <string name="home_empty_hint">Noch keine Messung. Für einen Vergleich zuerst „Aus“ an einem Ort messen, dann die Stufen.</string>
+    <string name="home_place_level">%1$s · %2$s</string>
+    <string name="home_history_detail">%1$s · LAeq %2$s dB(A)</string>
+    <string name="home_history_detail_relative">%1$s · LAeq %2$s dB(A) relativ</string>
     <string name="loud_edit_hint">Eintrag antippen, um Ort, Bewertung oder Notiz zu ergänzen.</string>
     <!-- Live spectrogram -->
     <string name="spectrogram_description">Soundteppich: Frequenz nach oben, Zeit nach rechts, Farbe zeigt den relativen Pegel der letzten 30 Sekunden.</string>

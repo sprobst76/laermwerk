@@ -1,6 +1,7 @@
 package de.sprobst.laermwerk.ui.nav
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -16,12 +17,14 @@ import de.sprobst.laermwerk.R
 fun AppScaffold(
     title: String,
     onBack: (() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
+                actions = actions,
                 navigationIcon = {
                     // Text instead of an icon: the material-icons artifact is not a dependency (no new libraries in T14).
                     if (onBack != null) {

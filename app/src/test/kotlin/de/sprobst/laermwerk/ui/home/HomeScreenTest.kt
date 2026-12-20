@@ -13,6 +13,7 @@ import de.sprobst.laermwerk.data.PlaceRepository
 import de.sprobst.laermwerk.ui.theme.LaermwerkTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +23,7 @@ import org.robolectric.annotation.Config
 
 /** Robolectric sandbox pinned to SDK 35, see LaermwerkDatabaseTest. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
+@Config(sdk = [35], qualifiers = "w360dp-h800dp")
 class HomeScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -75,8 +76,59 @@ class HomeScreenTest {
                 )
             }
         }
+        composeRule.onNodeWithText("Mehr").performClick()
         composeRule.onNodeWithText("Export").performClick()
         assertEquals(1, exports)
+    }
+
+    /** K1: the headline is the difference to "Aus" at the same place, not the raw relative level. */
+    @Test
+    fun statusCardShowsDifferenceToOff() {
+        val repo = MeasurementRepository(db)
+        kotlinx.coroutines.runBlocking {
+            val off = TestMeasurements.measurement(laeqDbfs = -60.0, placeId = 1)
+                .copy(levelChosen = de.sprobst.laermwerk.data.NoiseLevel.OFF)
+            val normal = TestMeasurements.measurement(laeqDbfs = -54.0, placeId = 1)
+                .copy(levelChosen = de.sprobst.laermwerk.data.NoiseLevel.NORMAL, startedAt = 1_800_000_000_000L + 60_000L)
+            repo.markSaved(repo.insertDraft(off))
+            repo.markSaved(repo.insertDraft(normal))
+        }
+        val vm = HomeViewModel(repo, PlaceRepository(db))
+        composeRule.setContent {
+            LaermwerkTheme {
+                HomeScreen(
+                    viewModel = vm,
+                    onMeasure = {}, onLoudMark = {}, onCompare = {}, onOpenResult = {},
+                    onSettings = {}, onHelp = {},
+                )
+            }
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("+6 dB über „Aus“", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onAllNodesWithText("etwa: deutlich (Faustregel)").assertCountEquals(1)
+    }
+
+    /** K1: "Zu laut" is a large touch target (>= 64 dp, here 88 dp) and a single tap triggers it. */
+    @Test
+    fun loudButtonIsLargeAndTriggersWithOneTap() {
+        var taps = 0
+        val vm = HomeViewModel(MeasurementRepository(db), PlaceRepository(db))
+        composeRule.setContent {
+            LaermwerkTheme {
+                HomeScreen(
+                    viewModel = vm,
+                    onMeasure = {}, onLoudMark = { taps++ }, onCompare = {}, onOpenResult = {},
+                    onSettings = {}, onHelp = {},
+                )
+            }
+        }
+        val node = composeRule.onNodeWithText("Zu laut")
+        val heightDp = node.fetchSemanticsNode().boundsInRoot.height /
+            composeRule.activity.resources.displayMetrics.density
+        assertTrue("height $heightDp dp", heightDp >= 64f)
+        node.performClick()
+        assertEquals(1, taps)
     }
 
     /** M1: unconfirmed measurements are announced on Home and lead to the drafts list. */

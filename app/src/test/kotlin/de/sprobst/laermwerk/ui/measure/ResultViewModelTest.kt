@@ -62,7 +62,7 @@ class ResultViewModelTest {
         val id = measurements.insertDraft(TestMeasurements.measurement())
         val vm = viewModel(id)
         val loaded = vm.loaded()
-        assertEquals("Gerät", loaded.placeName)
+        assertEquals("Lüftungsgerät", loaded.placeName)
         assertTrue(loaded.isDraft)
 
         vm.save {}
