@@ -144,9 +144,9 @@ fun MeasuringContent(
 
             is MeasurementState.Running -> {
                 val calibrated = state.calibrationOffsetDb != null
-                Text(stringResource(R.string.measuring_running_title), style = MaterialTheme.typography.titleLarge)
+                // The app bar already says "Messung läuft"; the live number is whole dB (K1, U2).
                 Text(
-                    ResultModel.formatLevel(state.liveLafDbfs, state.calibrationOffsetDb),
+                    wholeLevel(state.liveLafDbfs, state.calibrationOffsetDb),
                     style = MaterialTheme.typography.displayLarge,
                 )
                 Text(
@@ -192,6 +192,12 @@ fun MeasuringContent(
         }
     }
     }
+}
+
+/** Live level in whole dB, [ResultModel.DASH] while there is no finite value yet. */
+internal fun wholeLevel(dbfs: Double, offsetDb: Double?): String {
+    val v = ResultModel.level(dbfs, offsetDb)
+    return if (v != null && v.isFinite()) String.format(java.util.Locale.GERMANY, "%.0f", v) else ResultModel.DASH
 }
 
 @Composable

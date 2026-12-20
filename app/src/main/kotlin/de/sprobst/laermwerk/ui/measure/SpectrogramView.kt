@@ -1,10 +1,12 @@
 package de.sprobst.laermwerk.ui.measure
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,7 +44,7 @@ fun SpectrogramView(columns: List<FloatArray>, modifier: Modifier = Modifier) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(160.dp)
+                .height(200.dp)
                 .semantics { contentDescription = description },
         ) {
             val left = 34.dp.toPx()
@@ -74,6 +76,22 @@ fun SpectrogramView(columns: List<FloatArray>, modifier: Modifier = Modifier) {
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.spectrogram_time_axis), style = MaterialTheme.typography.bodySmall)
+        }
+        // Colour scale: quiet -> loud, relative to the loudest cell shown.
+        Canvas(modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(8.dp)) {
+            val steps = 48
+            val w = size.width / steps
+            for (i in 0 until steps) {
+                drawRect(
+                    SpectrogramModel.color(i / (steps - 1f)),
+                    topLeft = Offset(i * w, 0f),
+                    size = Size(w + 0.5f, size.height),
+                )
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.spectrogram_legend_quiet), style = MaterialTheme.typography.labelSmall)
+            Text(stringResource(R.string.spectrogram_legend_loud), style = MaterialTheme.typography.labelSmall)
         }
     }
 }

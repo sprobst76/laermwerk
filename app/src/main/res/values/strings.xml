@@ -98,8 +98,8 @@
     <string name="measuring_countdown_hint">Gerät ablegen und ruhig verhalten.</string>
     <string name="measuring_running_title">Messung läuft</string>
     <string name="measuring_remaining">Noch %1$d s</string>
-    <string name="measuring_live_calibrated">dB(A), aktueller Fast-Pegel</string>
-    <string name="measuring_live_relative">dB(A) relativ, aktueller Fast-Pegel</string>
+    <string name="measuring_live_calibrated">dB(A), aktueller Pegel (Fast)</string>
+    <string name="measuring_live_relative">Vergleichswert (dB, unkalibriert): zählt nur im Vergleich mit „Aus“</string>
     <string name="measuring_finishing">Ergebnis wird berechnet …</string>
     <string name="measuring_abort">Abbrechen</string>
     <string name="measuring_abort_title">Messung abbrechen?</string>
@@ -330,5 +330,7 @@
     <string name="loud_edit_hint">Eintrag antippen, um Ort, Bewertung oder Notiz zu ergänzen.</string>
     <!-- Live spectrogram -->
     <string name="spectrogram_description">Soundteppich: Frequenz nach oben, Zeit nach rechts, Farbe zeigt den relativen Pegel der letzten 30 Sekunden.</string>
-    <string name="spectrogram_time_axis">Letzte 30 s (rechts: jetzt), Farbe relativ zum lautesten Wert, nicht in dB(A)</string>
+    <string name="spectrogram_time_axis">Letzte 30 s, rechts ist jetzt</string>
+    <string name="spectrogram_legend_quiet">leiser</string>
+    <string name="spectrogram_legend_loud">lauter (relativ, nicht dB(A))</string>
 </resources>

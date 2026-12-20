@@ -77,8 +77,8 @@ class MeasuringScreenTest {
     fun runningShowsRelativeLevelAndRemainingTime() {
         state.value = MeasurementState.Running(30.2, 120, -42.34, null)
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("-42,3").assertExists()
-        composeRule.onNodeWithText("dB(A) relativ, aktueller Fast-Pegel").assertExists()
+        composeRule.onNodeWithText("-42").assertExists()
+        composeRule.onNodeWithText("Vergleichswert (dB, unkalibriert): zählt nur im Vergleich mit „Aus“").assertExists()
         composeRule.onNodeWithText("Noch 90 s").assertExists()
     }
 
@@ -86,8 +86,8 @@ class MeasuringScreenTest {
     fun runningWithOffsetShowsCalibratedLevel() {
         state.value = MeasurementState.Running(0.0, 30, -50.0, 94.0)
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("44,0").assertExists()
-        composeRule.onNodeWithText("dB(A), aktueller Fast-Pegel").assertExists()
+        composeRule.onNodeWithText("44").assertExists()
+        composeRule.onNodeWithText("dB(A), aktueller Pegel (Fast)").assertExists()
     }
 
     @Test
@@ -134,7 +134,7 @@ class MeasuringScreenTest {
         render()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Noch 50 s").assertExists()
-        composeRule.onNodeWithText("-40,0").assertExists()
+        composeRule.onNodeWithText("-40").assertExists()
         assertEquals(0, aborts)
 
         // The measurement goes on after recreation: new values reach the new activity.
