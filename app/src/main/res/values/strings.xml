@@ -341,4 +341,27 @@
     <string name="spectrogram_time_axis">Letzte 30 s, rechts ist jetzt</string>
     <string name="spectrogram_legend_quiet">leiser</string>
     <string name="spectrogram_legend_loud">lauter (relativ, nicht dB(A))</string>
+    <string name="home_series_start">Messreihe starten</string>
+    <string name="home_series_resume">Messreihe fortsetzen</string>
+    <string name="series_title">Messreihe</string>
+    <string name="series_setup_title">Messreihe vorbereiten</string>
+    <string name="series_setup_intro">Eine geführte Reihe misst jede Lüftungsstufe dreimal je 60 Sekunden an demselben Ort. Die App sagt dir, wann du die Stufe am Gerät wechseln sollst. Der Aus-Wert zu Beginn und am Ende zeigt, ob sich der Hintergrund verändert hat.</string>
+    <string name="series_setup_position">Position (z. B. „1 m vor dem Ventil“)</string>
+    <string name="series_setup_reversed">Umgekehrte Reihenfolge (zweite Reihe an einem anderen Tag)</string>
+    <string name="series_setup_duration">%1$d Messungen, etwa %2$d Minuten reine Messzeit plus Stufenwechsel</string>
+    <string name="series_setup_start">Reihe starten</string>
+    <string name="series_progress">%1$d von %2$d Messungen fertig</string>
+    <string name="series_set_level">Stelle die Lüftung jetzt auf „%1$s“ und warte etwa zwei Minuten, bis sie eingeschwungen ist.</string>
+    <string name="series_next_run">Messung %1$d von %2$d · Stufe %3$s · %4$d s</string>
+    <string name="series_start_run">Messung starten</string>
+    <string name="series_stop">Reihe beenden</string>
+    <string name="series_abort_run">Diese Messung abbrechen</string>
+    <string name="series_countdown">Gleich geht es los: noch %1$d s. Geh aus dem Raum oder halte still.</string>
+    <string name="series_running">Messung läuft: %1$d von %2$d s</string>
+    <string name="series_finishing">Wird gespeichert …</string>
+    <string name="series_notice_rejected">Die letzte Messung war nicht verwertbar (übersteuert, still oder abgebrochen). Sie zählt nicht und wird wiederholt.</string>
+    <string name="series_notice_failed">Die letzte Messung ist fehlgeschlagen. Sie wird wiederholt.</string>
+    <string name="series_done">Reihe abgeschlossen. Die Messungen sind gespeichert und fließen in den Vergleich ein.</string>
+    <string name="series_aborted">Reihe beendet. Bereits gespeicherte Messungen bleiben erhalten.</string>
+    <string name="series_close">Schließen</string>
 </resources>

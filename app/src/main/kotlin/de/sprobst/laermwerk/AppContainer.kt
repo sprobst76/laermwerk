@@ -8,6 +8,7 @@ import de.sprobst.laermwerk.data.LoudMarkRepository
 import de.sprobst.laermwerk.data.MeasurementRepository
 import de.sprobst.laermwerk.data.PlaceRepository
 import de.sprobst.laermwerk.data.SecretStore
+import de.sprobst.laermwerk.data.SeriesRepository
 import de.sprobst.laermwerk.data.SettingsRepository
 import de.sprobst.laermwerk.data.SystemFloorRepository
 import de.sprobst.laermwerk.ha.HaConnectionTester
@@ -73,6 +74,7 @@ class AppContainer(
 ) {
     val measurementRepository = MeasurementRepository(database)
     val placeRepository = PlaceRepository(database)
+    val seriesRepository = SeriesRepository(database)
     val loudMarkRepository = LoudMarkRepository(database)
     val systemFloorRepository = SystemFloorRepository(database)
     val calibrationRepository = CalibrationRepository(database)

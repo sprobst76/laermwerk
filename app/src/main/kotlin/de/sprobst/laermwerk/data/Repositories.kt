@@ -102,3 +102,45 @@ class SystemFloorRepository(db: LaermwerkDatabase) {
 
     suspend fun add(floor: SystemFloor): Long = dao.insert(floor)
 }
+
+/** K2: guided measurement series and dated installation changes. */
+class SeriesRepository(private val db: LaermwerkDatabase, private val clock: () -> Long = System::currentTimeMillis) {
+    private val dao = db.seriesDao()
+    private val changes = db.changeDao()
+    private val measurements = db.measurementDao()
+
+    fun observe(id: Long): Flow<Series?> = dao.observeById(id)
+    fun observeAll(): Flow<List<Series>> = dao.observeAll()
+    fun observeRunning(): Flow<Series?> = dao.observeRunning()
+    fun observeMeasurements(seriesId: Long): Flow<List<Measurement>> = measurements.observeBySeries(seriesId)
+
+    /** Starts a series; any older RUNNING series is marked ABORTED first so only one can be offered for resuming. */
+    suspend fun start(placeId: Long, planJson: String, positionNote: String? = null): Long =
+        db.withTransaction {
+            val now = clock()
+            dao.closeRunning(now)
+            dao.insert(
+                Series(
+                    placeId = placeId, startedAt = now, endedAt = null, state = SeriesState.RUNNING,
+                    planJson = planJson, positionNote = positionNote?.trim()?.ifEmpty { null }, note = null,
+                ),
+            )
+        }
+
+    suspend fun finish(id: Long, state: SeriesState) {
+        require(state != SeriesState.RUNNING) { "finish needs a terminal state" }
+        db.withTransaction {
+            val s = requireNotNull(dao.getById(id)) { "series $id does not exist" }
+            if (s.state == SeriesState.RUNNING) dao.update(s.copy(state = state, endedAt = clock()))
+        }
+    }
+
+    suspend fun get(id: Long): Series? = dao.getById(id)
+
+    fun observeChanges(): Flow<List<Change>> = changes.observeAll()
+
+    suspend fun addChange(text: String, at: Long = clock()): Long {
+        require(text.isNotBlank()) { "change text must not be blank" }
+        return changes.insert(Change(at = at, text = text.trim()))
+    }
+}

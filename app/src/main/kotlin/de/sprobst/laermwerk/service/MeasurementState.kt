@@ -17,6 +17,9 @@ data class MeasurementRequest(
     val positionNote: String? = null,
     val note: String? = null,
     val purpose: MeasurementPurpose = MeasurementPurpose.NORMAL,
+    /** K2: set when this run belongs to a guided series ([seriesStep] = index in the plan). */
+    val seriesId: Long? = null,
+    val seriesStep: Int? = null,
 ) {
     /** Clamps duration/countdown to the allowed ranges (plan C4). */
     fun normalized(): MeasurementRequest = copy(

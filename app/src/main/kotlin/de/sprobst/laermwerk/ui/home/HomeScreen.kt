@@ -18,6 +18,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -71,6 +72,9 @@ fun HomeScreen(
     onLoudMarkList: () -> Unit = {},
     /** Opens the complete history of saved measurements. */
     onHistory: () -> Unit = {},
+    /** K2: starts a guided series, or continues the running one when [runningSeries] is true. */
+    onSeries: () -> Unit = {},
+    runningSeries: Boolean = false,
 ) {
     val recent by viewModel.recent.collectAsState()
     val draftCount by viewModel.draftCount.collectAsState()
@@ -129,6 +133,11 @@ fun HomeScreen(
             item {
                 Button(onClick = onMeasure, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
                     Text(stringResource(R.string.home_measure_start), style = MaterialTheme.typography.titleLarge)
+                }
+            }
+            item {
+                OutlinedButton(onClick = onSeries, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    Text(stringResource(if (runningSeries) R.string.home_series_resume else R.string.home_series_start))
                 }
             }
             if (draftCount > 0) {

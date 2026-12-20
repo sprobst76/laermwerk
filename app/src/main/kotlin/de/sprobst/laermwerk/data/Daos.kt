@@ -23,6 +23,9 @@ interface MeasurementDao {
     @Query("UPDATE measurement SET positionNote = :positionNote, note = :note WHERE id = :id")
     suspend fun updateNotes(id: Long, positionNote: String?, note: String?)
 
+    @Query("SELECT * FROM measurement WHERE seriesId = :seriesId ORDER BY seriesStep, startedAt")
+    fun observeBySeries(seriesId: Long): Flow<List<Measurement>>
+
     @Query("SELECT * FROM measurement WHERE id = :id")
     suspend fun getById(id: Long): Measurement?
 
@@ -123,4 +126,38 @@ interface SystemFloorDao {
         """,
     )
     fun observeAllLatest(): Flow<List<SystemFloor>>
+}
+
+@Dao
+interface SeriesDao {
+    @Insert
+    suspend fun insert(series: Series): Long
+
+    @Update
+    suspend fun update(series: Series)
+
+    @Query("SELECT * FROM series WHERE id = :id")
+    suspend fun getById(id: Long): Series?
+
+    @Query("SELECT * FROM series WHERE id = :id")
+    fun observeById(id: Long): Flow<Series?>
+
+    @Query("SELECT * FROM series ORDER BY startedAt DESC")
+    fun observeAll(): Flow<List<Series>>
+
+    @Query("UPDATE series SET state = 'ABORTED', endedAt = :now WHERE state = 'RUNNING'")
+    suspend fun closeRunning(now: Long)
+
+    /** The series to offer "fortsetzen" for: the newest one that is still RUNNING. */
+    @Query("SELECT * FROM series WHERE state = 'RUNNING' ORDER BY startedAt DESC LIMIT 1")
+    fun observeRunning(): Flow<Series?>
+}
+
+@Dao
+interface ChangeDao {
+    @Insert
+    suspend fun insert(change: Change): Long
+
+    @Query("SELECT * FROM change ORDER BY at DESC")
+    fun observeAll(): Flow<List<Change>>
 }

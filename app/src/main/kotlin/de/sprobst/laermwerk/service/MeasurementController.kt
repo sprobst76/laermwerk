@@ -306,6 +306,8 @@ class MeasurementController(
             appVersion = deviceInfo.appVersion,
             note = req.note,
             purpose = req.purpose,
+            seriesId = req.seriesId,
+            seriesStep = req.seriesStep,
         )
     }
 

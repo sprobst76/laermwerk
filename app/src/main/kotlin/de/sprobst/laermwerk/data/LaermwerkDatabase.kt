@@ -27,6 +27,8 @@ abstract class LaermwerkDatabase : RoomDatabase() {
     abstract fun placeDao(): PlaceDao
     abstract fun calibrationDao(): CalibrationDao
     abstract fun systemFloorDao(): SystemFloorDao
+    abstract fun seriesDao(): SeriesDao
+    abstract fun changeDao(): ChangeDao
 
     companion object {
         /** Adds the measurement purpose; existing rows (including old drafts) become NORMAL. */

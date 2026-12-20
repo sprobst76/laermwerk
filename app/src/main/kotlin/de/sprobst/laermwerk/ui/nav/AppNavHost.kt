@@ -16,6 +16,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,6 +61,9 @@ import de.sprobst.laermwerk.ui.permissions.AppPermission
 import de.sprobst.laermwerk.ui.permissions.PermissionGate
 import de.sprobst.laermwerk.ui.drafts.DraftsScreen
 import de.sprobst.laermwerk.ui.drafts.DraftsViewModel
+import de.sprobst.laermwerk.ui.series.SeriesScreen
+import de.sprobst.laermwerk.ui.series.SeriesSetupScreen
+import de.sprobst.laermwerk.ui.series.SeriesViewModel
 import de.sprobst.laermwerk.ui.settings.SettingsScreen
 
 /**
@@ -96,6 +100,7 @@ fun AppNavHost(
                     }
                 },
             )
+            val runningSeries by container.seriesRepository.observeRunning().collectAsState(initial = null)
             HomeScreen(
                 viewModel = viewModel,
                 onMeasure = { navController.navigate(MeasureSetupRoute) },
@@ -113,6 +118,71 @@ fun AppNavHost(
                 onSaveDownloads = { saveToDownloads(container, context, scope) },
                 onDrafts = { navController.navigate(DraftsRoute) },
                 onHistory = { navController.navigate(HistoryRoute) },
+                runningSeries = runningSeries != null,
+                onSeries = {
+                    navController.navigate(runningSeries?.let { SeriesRoute(it.id) } ?: SeriesSetupRoute)
+                },
+            )
+        }
+
+        composable<SeriesSetupRoute> {
+            val places by container.placeRepository.observeAll().collectAsState(initial = emptyList())
+            // Series waiting for the microphone permission: place, plan JSON and position note.
+            var pendingPlace by rememberSaveable { mutableStateOf<Long?>(null) }
+            var pendingPlan by rememberSaveable { mutableStateOf("") }
+            var pendingPosition by rememberSaveable { mutableStateOf("") }
+            val scope = rememberCoroutineScope()
+            if (pendingPlace == null) {
+                SeriesSetupScreen(
+                    places = places,
+                    onBack = { navController.popBackStack() },
+                    onStart = { placeId, plan, position ->
+                        pendingPlan = plan.toJson()
+                        pendingPosition = position
+                        pendingPlace = placeId
+                    },
+                )
+            } else {
+                StartGate(
+                    onCancel = { pendingPlace = null },
+                    onGranted = {
+                        val place = pendingPlace ?: return@StartGate
+                        pendingPlace = null
+                        scope.launch {
+                            val id = container.seriesRepository.start(place, pendingPlan, pendingPosition)
+                            navController.navigate(SeriesRoute(id)) {
+                                popUpTo<SeriesSetupRoute> { inclusive = true }
+                            }
+                        }
+                    },
+                )
+            }
+        }
+
+        composable<SeriesRoute> { entry ->
+            val id = entry.toRoute<SeriesRoute>().id
+            val viewModel: SeriesViewModel = viewModel(
+                key = "series-$id",
+                factory = viewModelFactory {
+                    initializer {
+                        SeriesViewModel(
+                            seriesId = id,
+                            series = container.seriesRepository,
+                            measurements = container.measurementRepository,
+                            controllerState = container.measurementController.state,
+                            startRun = { container.measurementActions.start(it) },
+                            onAbort = { container.measurementActions.abort() },
+                            resetController = { container.measurementActions.reset() },
+                        )
+                    }
+                },
+            )
+            val places by container.placeRepository.observeAll().collectAsState(initial = emptyList())
+            val series by viewModel.state.collectAsState()
+            SeriesScreen(
+                viewModel = viewModel,
+                placeName = places.firstOrNull { it.id == series.series?.placeId }?.name,
+                onBack = { navController.popBackStack() },
             )
         }
 
