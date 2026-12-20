@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.data.Place
@@ -35,8 +36,11 @@ import de.sprobst.laermwerk.data.SeriesState
 import de.sprobst.laermwerk.service.MeasurementState
 import de.sprobst.laermwerk.service.SeriesPlan
 import de.sprobst.laermwerk.ui.common.labelRes
+import de.sprobst.laermwerk.ui.measure.SpectrogramView
+import de.sprobst.laermwerk.ui.measure.wholeLevel
 import de.sprobst.laermwerk.ui.nav.AppScaffold
 import kotlin.math.ceil
+import kotlinx.coroutines.flow.StateFlow
 
 /** Choose place, order and position for a new series (K2). The plan itself is fixed to the D1 default. */
 @Composable
@@ -105,8 +109,11 @@ fun SeriesScreen(
     viewModel: SeriesViewModel,
     placeName: String?,
     onBack: () -> Unit,
+    /** Live spectrogram columns of the running measurement; null hides the "Soundteppich". */
+    spectrogramFlow: StateFlow<List<FloatArray>>? = null,
 ) {
     val state by viewModel.state.collectAsState()
+    val spectrogram = spectrogramFlow?.collectAsState()?.value
     val progress = state.progress
     AppScaffold(title = stringResource(R.string.series_title), onBack = onBack) { padding ->
         Column(
@@ -147,6 +154,26 @@ fun SeriesScreen(
                     Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.series_close)) }
                 }
                 state.measuring.isActive -> {
+                    val running = state.measuring as? MeasurementState.Running
+                    if (running != null) {
+                        Text(
+                            wholeLevel(running.liveLafDbfs, running.calibrationOffsetDb),
+                            style = MaterialTheme.typography.displayLarge,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            stringResource(
+                                if (running.calibrationOffsetDb != null) R.string.measuring_live_calibrated else R.string.measuring_live_relative,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                        )
+                        if (spectrogram != null) SpectrogramView(spectrogram)
+                        val fraction = if (running.durationS > 0) (running.elapsedS / running.durationS).toFloat() else 0f
+                        LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                    }
                     Text(measuringText(state.measuring), style = MaterialTheme.typography.titleLarge)
                     OutlinedButton(onClick = { viewModel.abortRun() }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.series_abort_run))

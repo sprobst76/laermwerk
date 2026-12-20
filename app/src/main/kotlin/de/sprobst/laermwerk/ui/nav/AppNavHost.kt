@@ -184,6 +184,7 @@ fun AppNavHost(
                 viewModel = viewModel,
                 placeName = places.firstOrNull { it.id == series.series?.placeId }?.name,
                 onBack = { navController.popBackStack() },
+                spectrogramFlow = container.measurementController.spectrogram,
             )
         }
 
