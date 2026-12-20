@@ -142,3 +142,10 @@ Only the framework state and formats are established, not the signal path behavi
 - Installation per Sichern, Deinstallieren, Installieren, Zurueckspielen; SHA-256 der Release-APK geprueft, `versionName` 0.3.1, Datenbank erhalten.
 - Reihe gestartet, Lauf 1 (Aus, 60 s) gefahren: der Screen zeigt waehrend des Laufs die grosse Zahl (unkalibriert beschriftet), den Soundteppich mit Farbskala und den Lauffortschritt. Lauf wurde automatisch gespeichert (1 von 15), Reihe danach beendet (ABORTED).
 - Nicht geprueft: weitere Laeufe, Stufenwechsel, Querformat. Es gibt zwei Fortschrittsbalken (Reihe und Lauf) ohne Beschriftung.
+
+## v0.4.0 (K3: PDF-Bericht) auf dem Defy, 2026-12-20
+
+- Installation per Sichern, Deinstallieren, Installieren, Zurueckspielen; SHA-256 geprueft, Daten erhalten.
+- Mehr > Bericht zeigt Vorschau (Zeitraum, Aussagestufe A, Satz je Ort, Pflichtsaetze, VORLAEUFIG-Hinweis). Speichern legt `Download/Laermwerk/laermwerk-bericht-<Zeitstempel>.pdf` ab.
+- Per `adb pull` geprueft: `pdfinfo` = 1 Seite, 595 x 842 pts (A4), Producer Skia/PDF; `pdftotext` liefert den vollstaendigen Text (Skia schreibt durchsuchbaren Text, damit ist die offene Frage aus D2 beantwortet). Wort „Gutachten“ steht nur im Pflichtsatz. Keine negativen dBFS-Zahlen, keine Notizen, keine IDs.
+- Nicht geprueft: mehrseitiger Bericht (nur 1 Seite Testdaten), PdfRenderer-Vorschau (gibt es noch nicht), Teilen, Querformat.
