@@ -31,12 +31,15 @@ object DeltaModel {
     /** At most this many "Aus" measurements (the closest in time) form the reference. */
     const val OFF_MAX_COUNT: Int = 3
 
-    private fun usable(m: Measurement): Boolean =
-        m.status == MeasurementStatus.SAVED &&
-            m.purpose == MeasurementPurpose.NORMAL &&
+    /** Value-level checks shared by the measurement and its references. */
+    private fun valid(m: Measurement): Boolean =
+        m.purpose == MeasurementPurpose.NORMAL &&
             !Validity.isRejected(m.flags) &&
             !Validity.has(m.flags, ValidityFlag.HA_LEVEL_CHANGED) &&
             m.laeqDbfs.isFinite()
+
+    /** References must be confirmed (SAVED); the measurement itself may still be a DRAFT on the result screen. */
+    private fun usableReference(m: Measurement): Boolean = m.status == MeasurementStatus.SAVED && valid(m)
 
     /**
      * Difference of [m] to the "Aus" measurements of [all] at the same place, or null if [m] itself is "Aus",
@@ -44,9 +47,9 @@ object DeltaModel {
      * on a calibration offset (D1 A).
      */
     fun deltaToOff(m: Measurement, all: List<Measurement>): Delta? {
-        if (!usable(m) || m.levelChosen == NoiseLevel.OFF) return null
+        if (!valid(m) || m.levelChosen == NoiseLevel.OFF) return null
         val offs = all
-            .filter { it.id != m.id && it.placeId == m.placeId && it.levelChosen == NoiseLevel.OFF && usable(it) }
+            .filter { it.id != m.id && it.placeId == m.placeId && it.levelChosen == NoiseLevel.OFF && usableReference(it) }
             .filter { abs(it.startedAt - m.startedAt) <= OFF_MAX_AGE_MS }
             .sortedBy { abs(it.startedAt - m.startedAt) }
             .take(OFF_MAX_COUNT)

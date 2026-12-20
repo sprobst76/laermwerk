@@ -184,8 +184,7 @@ class ResultViewModelTest {
         measurements.markSaved(measurements.insertDraft(off))
         val id = measurements.insertDraft(normal)
         val loaded = viewModel(id).loaded()
-        // The result screen also shows drafts: the reference is the saved "Aus", the draft itself is not used.
-        assertTrue(loaded.delta == null || kotlin.math.abs(loaded.delta!!.deltaDb - 6.0) < 1e-9)
+        assertEquals(6.0, loaded.delta!!.deltaDb, 1e-9) // a DRAFT already gets its difference to the saved "Aus"
         measurements.markSaved(id)
         val saved = withTimeout(10_000) {
             viewModel(id).state.first { it is ResultUiState.Loaded && !it.isDraft }

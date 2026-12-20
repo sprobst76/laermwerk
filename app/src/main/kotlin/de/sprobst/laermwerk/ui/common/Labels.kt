@@ -32,6 +32,7 @@ fun Audibility.labelRes(): Int = when (this) {
 fun deltaHeadline(delta: Delta): String {
     val rounded = String.format(Locale.GERMANY, "%.0f", kotlin.math.abs(delta.deltaDb))
     return when {
+        !delta.atLeast && kotlin.math.abs(delta.deltaDb) < 0.5 -> stringResource(R.string.home_delta_equal)
         delta.atLeast -> stringResource(R.string.home_delta_atleast, rounded)
         delta.deltaDb >= 0 -> stringResource(R.string.home_delta_headline, rounded)
         else -> stringResource(R.string.home_delta_headline_negative, rounded)

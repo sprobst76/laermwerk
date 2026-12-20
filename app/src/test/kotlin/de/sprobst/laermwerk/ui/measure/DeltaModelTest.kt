@@ -95,4 +95,15 @@ class DeltaModelTest {
         val normal = m(NoiseLevel.NORMAL, -54.0, atMs = hour)
         assertTrue(DeltaModel.deltaToOff(normal, listOf(off, normal))!!.atLeast)
     }
+
+    /** The result screen shows a fresh DRAFT: it still gets its difference to a SAVED "Aus". */
+    @Test
+    fun aDraftMeasurementGetsADifferenceButADraftReferenceDoesNotCount() {
+        val off = m(NoiseLevel.OFF, -60.0)
+        val draftOff = m(NoiseLevel.OFF, -70.0, status = MeasurementStatus.DRAFT)
+        val draftNormal = m(NoiseLevel.NORMAL, -54.0, atMs = hour, status = MeasurementStatus.DRAFT)
+        val delta = DeltaModel.deltaToOff(draftNormal, listOf(off, draftOff, draftNormal))
+        assertEquals(6.0, delta!!.deltaDb, 1e-9)
+        assertEquals(1, delta.offCount)
+    }
 }

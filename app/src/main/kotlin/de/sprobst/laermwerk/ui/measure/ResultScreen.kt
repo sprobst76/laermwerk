@@ -202,7 +202,10 @@ fun ResultContent(
 /** Headline of the result: the difference to "Aus", or the hint that no comparison is possible yet. */
 @Composable
 private fun DeltaHeadline(m: Measurement, delta: Delta?) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             when {
                 delta != null -> {

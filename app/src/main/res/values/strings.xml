@@ -318,6 +318,7 @@
     <string name="home_status_title">Zuletzt gemessen</string>
     <string name="home_delta_headline">+%1$s dB über „Aus“</string>
     <string name="home_delta_headline_negative">%1$s dB unter „Aus“</string>
+    <string name="home_delta_equal">etwa gleich wie „Aus“</string>
     <string name="home_delta_atleast">mindestens +%1$s dB über „Aus“</string>
     <string name="home_delta_words">etwa: %1$s (Faustregel)</string>
     <string name="home_delta_none">Noch kein Vergleich: „Aus“ am selben Ort fehlt</string>
