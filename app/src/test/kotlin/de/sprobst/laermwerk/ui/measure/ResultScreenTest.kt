@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.data.Measurement
 import de.sprobst.laermwerk.data.MeasurementStatus
@@ -34,6 +35,8 @@ class ResultScreenTest {
 
     private var shown by mutableStateOf(TestMeasurements.measurement())
     private var floorZ: DoubleArray? by mutableStateOf(null)
+    private var delta: Delta? by mutableStateOf(null)
+    private var notes: Pair<String?, String?>? = null
     private var saves = 0
     private var discards = 0
     private var repeats = 0
@@ -46,6 +49,8 @@ class ResultScreenTest {
                     measurement = shown,
                     placeName = "Schlafzimmer",
                     floorZ = floorZ,
+                    delta = delta,
+                    onNotes = { p, n -> notes = p to n },
                     onSave = { saves++ },
                     onDiscard = { discards++ },
                     onRepeat = { repeats++ },
@@ -183,5 +188,31 @@ class ResultScreenTest {
         composeRule.onNodeWithText("Details anzeigen").performScrollTo().performClick()
         composeRule.onNodeWithText("Quelle: VOICE_RECOGNITION").assertExists()
         composeRule.onNodeWithText("Format: 48000 Hz, FLOAT, effektiv 16 Bit").assertExists()
+    }
+
+    /** K1: the headline is the difference to "Aus"; without a reference the hint says what is missing. */
+    @Test
+    fun headlineShowsDifferenceToOffOrTheMissingReference() {
+        show(TestMeasurements.measurement())
+        composeRule.onNodeWithText("Noch kein Vergleich: „Aus“ am selben Ort fehlt").assertExists()
+
+        delta = Delta(deltaDb = 6.2, audibility = de.sprobst.laermwerk.dsp.analysis.Audibility.CLEARLY, offCount = 2, atLeast = false)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("+6 dB über „Aus“").assertExists()
+        composeRule.onNodeWithText("etwa: deutlich (Faustregel)").assertExists()
+
+        delta = Delta(deltaDb = 4.0, audibility = de.sprobst.laermwerk.dsp.analysis.Audibility.PERCEPTIBLE, offCount = 1, atLeast = true)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("mindestens +4 dB über „Aus“").assertExists()
+    }
+
+    /** F11: position and note can be typed; they are handed over together with the confirmation. */
+    @Test
+    fun notesAreHandedOverWithSave() {
+        show(TestMeasurements.measurement(status = de.sprobst.laermwerk.data.MeasurementStatus.DRAFT))
+        composeRule.onNodeWithText("Notiz").performScrollTo().performTextInput("Ventil klappert")
+        composeRule.onNodeWithText("Speichern").performScrollTo().performClick()
+        assertEquals(1, saves)
+        assertEquals("" to "Ventil klappert", notes)
     }
 }

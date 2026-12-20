@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.sprobst.laermwerk.R
+import de.sprobst.laermwerk.ui.common.deltaHeadline
 import de.sprobst.laermwerk.ui.common.labelRes
 import de.sprobst.laermwerk.ui.measure.Delta
 import de.sprobst.laermwerk.ui.measure.ResultModel
@@ -151,17 +152,6 @@ fun HomeScreen(
                 }
             }
         }
-    }
-}
-
-/** Headline of a measurement: the difference to "Aus" with the audibility word; details are secondary. */
-@Composable
-private fun deltaHeadline(delta: Delta): String {
-    val rounded = String.format(Locale.GERMANY, "%.0f", kotlin.math.abs(delta.deltaDb))
-    return when {
-        delta.atLeast -> stringResource(R.string.home_delta_atleast, rounded)
-        delta.deltaDb >= 0 -> stringResource(R.string.home_delta_headline, rounded)
-        else -> stringResource(R.string.home_delta_headline_negative, rounded)
     }
 }
 

@@ -19,6 +19,10 @@ interface MeasurementDao {
     @Delete
     suspend fun delete(measurement: Measurement)
 
+    /** Targeted update of the two free-text fields; does not touch any measured value. */
+    @Query("UPDATE measurement SET positionNote = :positionNote, note = :note WHERE id = :id")
+    suspend fun updateNotes(id: Long, positionNote: String?, note: String?)
+
     @Query("SELECT * FROM measurement WHERE id = :id")
     suspend fun getById(id: Long): Measurement?
 

@@ -17,6 +17,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.sprobst.laermwerk.R
 import de.sprobst.laermwerk.data.Measurement
@@ -37,6 +39,8 @@ import de.sprobst.laermwerk.dsp.analysis.ValidityFlag
 import de.sprobst.laermwerk.service.MeasurementRequest
 import de.sprobst.laermwerk.ui.help.helpTextRes
 import de.sprobst.laermwerk.ui.common.HaTexts
+import de.sprobst.laermwerk.ui.common.deltaHeadline
+import de.sprobst.laermwerk.ui.common.labelRes
 import de.sprobst.laermwerk.ui.nav.AppScaffold
 import java.time.Instant
 import java.time.ZoneId
@@ -64,6 +68,8 @@ fun ResultScreen(
                 measurement = s.measurement,
                 placeName = s.placeName,
                 floorZ = s.floorZ,
+                delta = s.delta,
+                onNotes = { position, note -> viewModel.updateNotes(position, note) },
                 onSave = { viewModel.save(onSaved) },
                 onDiscard = { viewModel.discard(onDiscarded) },
                 onRepeat = { viewModel.repeat(onRepeat) },
@@ -98,6 +104,10 @@ fun ResultContent(
     onDiscard: () -> Unit,
     onRepeat: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Difference to "Aus" at the same place (headline); null = none available. */
+    delta: Delta? = null,
+    /** Stores the position and general note. */
+    onNotes: (String?, String?) -> Unit = { _, _ -> },
 ) {
     val m = measurement
     val rejected = ResultModel.isRejected(m)
@@ -126,6 +136,7 @@ fun ResultContent(
         if (rejected) {
             RejectedBanner(m)
         } else {
+            DeltaHeadline(m, delta)
             Values(m)
             WarningBanners(m)
             Spectrum(m, floorZ)
@@ -146,9 +157,36 @@ fun ResultContent(
         HaSection(m)
         Details(m)
 
+        var positionNote by rememberSaveable(m.id) { mutableStateOf(m.positionNote.orEmpty()) }
+        var note by rememberSaveable(m.id) { mutableStateOf(m.note.orEmpty()) }
+        val notesChanged = positionNote != m.positionNote.orEmpty() || note != m.note.orEmpty()
+        HorizontalDivider()
+        Text(stringResource(R.string.result_notes_title), style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(
+            value = positionNote,
+            onValueChange = { positionNote = it },
+            label = { Text(stringResource(R.string.result_position_note)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it },
+            label = { Text(stringResource(R.string.result_note)) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (notesChanged && !isDraft) {
+            TextButton(onClick = { onNotes(positionNote, note) }) { Text(stringResource(R.string.result_notes_save)) }
+        }
+
         HorizontalDivider()
         if (isDraft && !rejected) {
-            Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = {
+                    onNotes(positionNote, note) // notes are stored together with the confirmation
+                    onSave()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(stringResource(R.string.result_save))
             }
         }
@@ -157,6 +195,31 @@ fun ResultContent(
         }
         OutlinedButton(onClick = onDiscard, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(if (isDraft) R.string.result_discard else R.string.result_delete))
+        }
+    }
+}
+
+/** Headline of the result: the difference to "Aus", or the hint that no comparison is possible yet. */
+@Composable
+private fun DeltaHeadline(m: Measurement, delta: Delta?) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            when {
+                delta != null -> {
+                    Text(
+                        deltaHeadline(delta),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        stringResource(R.string.home_delta_words, stringResource(delta.audibility.labelRes())),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                m.levelChosen == NoiseLevel.OFF ->
+                    Text(stringResource(R.string.home_is_off_reference), style = MaterialTheme.typography.titleMedium)
+                else -> Text(stringResource(R.string.home_delta_none), style = MaterialTheme.typography.bodyMedium)
+            }
         }
     }
 }

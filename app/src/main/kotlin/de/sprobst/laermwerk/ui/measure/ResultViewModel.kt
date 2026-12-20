@@ -33,6 +33,8 @@ sealed interface ResultUiState {
         val measurement: Measurement,
         val placeName: String,
         val floorZ: DoubleArray?,
+        /** Difference to "Aus" at the same place; null for "Aus" itself or without a fitting reference. */
+        val delta: Delta? = null,
     ) : ResultUiState {
         val isDraft: Boolean get() = measurement.status == MeasurementStatus.DRAFT
         val isRejected: Boolean get() = ResultModel.isRejected(measurement)
@@ -66,16 +68,27 @@ class ResultViewModel(
     val state: StateFlow<ResultUiState> = combine(
         measurements.observeMeasurement(measurementId),
         places.observeAll(),
-    ) { m, placeList -> m to placeList.firstOrNull { it.id == m?.placeId }?.name.orEmpty() }
-        .mapLatest { (m, placeName) ->
+        measurements.observeMeasurements(),
+    ) { m, placeList, all ->
+        Triple(m, placeList.firstOrNull { it.id == m?.placeId }?.name.orEmpty(), all)
+    }
+        .mapLatest { (m, placeName, all) ->
             if (m == null) {
                 ResultUiState.NotFound
             } else {
                 val floor = floors.observeLatest(m.audioSource, m.sampleRate, m.encoding).first()
-                ResultUiState.Loaded(m, placeName, floor?.let { ResultModel.parseSpectrum(it.spectrumZJson) })
+                ResultUiState.Loaded(
+                    m, placeName, floor?.let { ResultModel.parseSpectrum(it.spectrumZJson) },
+                    DeltaModel.deltaToOff(m, all),
+                )
             }
         }
         .stateIn(scope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ResultUiState.Loading)
+
+    /** Stores the free-text position and general note (works for drafts and saved measurements). */
+    fun updateNotes(positionNote: String?, note: String?) {
+        scope.launch { measurements.updateNotes(measurementId, positionNote, note) }
+    }
 
     /** Confirms the DRAFT; rejected measurements cannot be saved. */
     fun save(onDone: () -> Unit) {

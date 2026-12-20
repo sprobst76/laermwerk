@@ -30,6 +30,10 @@ class MeasurementRepository(private val db: LaermwerkDatabase) {
     }
 
     suspend fun delete(measurement: Measurement) = dao.delete(measurement)
+
+    /** Sets the position and general note of a measurement; blank text is stored as null. */
+    suspend fun updateNotes(id: Long, positionNote: String?, note: String?) =
+        dao.updateNotes(id, positionNote?.trim()?.ifEmpty { null }, note?.trim()?.ifEmpty { null })
 }
 
 class LoudMarkRepository(db: LaermwerkDatabase) {

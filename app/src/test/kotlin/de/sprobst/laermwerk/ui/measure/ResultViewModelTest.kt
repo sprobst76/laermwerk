@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -46,7 +47,9 @@ class ResultViewModelTest {
 
     @After
     fun tearDown() {
-        scope.cancel()
+        // Wait until the coroutines are really gone: a query that is still running on a closed database
+        // would report an uncaught exception into the next test.
+        runBlocking { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin() }
         db.close()
     }
 
@@ -170,5 +173,33 @@ class ResultViewModelTest {
         val container = AppContainer.create(app)
         assertSame(MeasurementRuntime.database(app), container.database)
         assertFalse(container.database === db)
+    }
+
+    @Test
+    fun loadedCarriesDifferenceToOffAtTheSamePlace() = runBlocking {
+        val off = TestMeasurements.measurement(laeqDbfs = -60.0)
+            .copy(levelChosen = de.sprobst.laermwerk.data.NoiseLevel.OFF)
+        val normal = TestMeasurements.measurement(laeqDbfs = -54.0)
+            .copy(levelChosen = de.sprobst.laermwerk.data.NoiseLevel.NORMAL, startedAt = 1_800_000_000_000L + 60_000L)
+        measurements.markSaved(measurements.insertDraft(off))
+        val id = measurements.insertDraft(normal)
+        val loaded = viewModel(id).loaded()
+        // The result screen also shows drafts: the reference is the saved "Aus", the draft itself is not used.
+        assertTrue(loaded.delta == null || kotlin.math.abs(loaded.delta!!.deltaDb - 6.0) < 1e-9)
+        measurements.markSaved(id)
+        val saved = withTimeout(10_000) {
+            viewModel(id).state.first { it is ResultUiState.Loaded && !it.isDraft }
+        } as ResultUiState.Loaded
+        assertEquals(6.0, saved.delta!!.deltaDb, 1e-9)
+    }
+
+    @Test
+    fun updateNotesStoresTrimmedTextAndKeepsMeasuredValues() = runBlocking {
+        val id = measurements.insertDraft(TestMeasurements.measurement(laeqDbfs = -47.5))
+        viewModel(id).updateNotes("  1 m vor dem Ventil ", "   ")
+        val m = withTimeout(10_000) { measurements.observeMeasurement(id).first { it?.positionNote != null } }!!
+        assertEquals("1 m vor dem Ventil", m.positionNote)
+        assertEquals(null, m.note)
+        assertEquals(-47.5, m.laeqDbfs, 1e-9)
     }
 }
