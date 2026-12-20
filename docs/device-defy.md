@@ -136,3 +136,9 @@ Only the framework state and formats are established, not the signal path behavi
 - Nicht geprüft: ganze Reihe über alle Stufen (nur der erste Lauf), Stufenwechsel-Hinweis auf dem Gerät, abgelehnter Lauf auf dem Gerät (nur per Test), Querformat.
 - Testdaten von mir auf dem Defy: eine gespeicherte Aus-Messung aus der Reihe (20.12., 10:54, Position „Test K2“) und die abgebrochene Reihe.
 
+
+## v0.3.1 (Pegel und Soundteppich im Reihen-Screen) auf dem Defy, 2026-12-20
+
+- Installation per Sichern, Deinstallieren, Installieren, Zurueckspielen; SHA-256 der Release-APK geprueft, `versionName` 0.3.1, Datenbank erhalten.
+- Reihe gestartet, Lauf 1 (Aus, 60 s) gefahren: der Screen zeigt waehrend des Laufs die grosse Zahl (unkalibriert beschriftet), den Soundteppich mit Farbskala und den Lauffortschritt. Lauf wurde automatisch gespeichert (1 von 15), Reihe danach beendet (ABORTED).
+- Nicht geprueft: weitere Laeufe, Stufenwechsel, Querformat. Es gibt zwei Fortschrittsbalken (Reihe und Lauf) ohne Beschriftung.
