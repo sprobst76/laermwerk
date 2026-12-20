@@ -60,6 +60,7 @@ fun HomeScreen(
     onCompare: () -> Unit,
     onOpenResult: (Long) -> Unit,
     onSettings: () -> Unit,
+    onReport: () -> Unit = {},
     onHelp: () -> Unit,
     onCalibration: () -> Unit = {},
     /** CSV/JSON export of all data through the share sheet (spec 3.4). */
@@ -89,6 +90,7 @@ fun HomeScreen(
             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                 val entries = listOf(
                     R.string.home_compare to onCompare,
+                    R.string.home_report to onReport,
                     R.string.home_loud_list to onLoudMarkList,
                     R.string.nav_settings to onSettings,
                     R.string.home_calibration to onCalibration,

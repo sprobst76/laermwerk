@@ -364,4 +364,13 @@
     <string name="series_done">Reihe abgeschlossen. Die Messungen sind gespeichert und fließen in den Vergleich ein.</string>
     <string name="series_aborted">Reihe beendet. Bereits gespeicherte Messungen bleiben erhalten.</string>
     <string name="series_close">Schließen</string>
+    <string name="report_title">Bericht</string>
+    <string name="report_empty">Für einen Bericht fehlen Messungen: je Ort mindestens „Aus“ und eine weitere Stufe.</string>
+    <string name="report_name_label">Bezeichnung im Bericht (wird nicht gespeichert)</string>
+    <string name="report_tier">Aussagestufe %1$s</string>
+    <string name="report_privacy">Ortsnamen erscheinen im Bericht. Notizen und Positionstexte nicht.</string>
+    <string name="report_save">Bericht als PDF in Downloads speichern</string>
+    <string name="report_saved">Bericht gespeichert: %1$s in %2$s</string>
+    <string name="report_failed">Bericht konnte nicht gespeichert werden.</string>
+    <string name="home_report">Bericht</string>
 </resources>

@@ -62,6 +62,8 @@ import de.sprobst.laermwerk.ui.permissions.PermissionGate
 import de.sprobst.laermwerk.ui.drafts.DraftsScreen
 import de.sprobst.laermwerk.ui.drafts.DraftsViewModel
 import de.sprobst.laermwerk.export.ExportExtras
+import de.sprobst.laermwerk.ui.report.ReportScreen
+import de.sprobst.laermwerk.ui.report.ReportViewModel
 import de.sprobst.laermwerk.ui.series.SeriesScreen
 import de.sprobst.laermwerk.ui.series.SeriesSetupScreen
 import de.sprobst.laermwerk.ui.series.SeriesViewModel
@@ -113,6 +115,7 @@ fun AppNavHost(
                 onCompare = { navController.navigate(CompareRoute) },
                 onOpenResult = { id -> navController.navigate(ResultRoute(id)) },
                 onSettings = { navController.navigate(SettingsRoute) },
+                onReport = { navController.navigate(ReportRoute) },
                 onHelp = { navController.navigate(HelpRoute) },
                 onCalibration = { navController.navigate(CalibrationRoute) },
                 onExport = { exportAll(container, context, scope) },
@@ -320,6 +323,28 @@ fun AppNavHost(
                 },
             )
         }
+        composable<ReportRoute> {
+            val context = LocalContext.current
+            val scope = rememberCoroutineScope()
+            val viewModel: ReportViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        ReportViewModel(
+                            container.measurementRepository,
+                            container.placeRepository,
+                            deviceModel = android.os.Build.MODEL,
+                            appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?",
+                        )
+                    }
+                },
+            )
+            ReportScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onSave = { report -> saveReport(context, scope, report) },
+            )
+        }
+
         composable<CompareRoute> {
             val viewModel: CompareViewModel = viewModel(
                 factory = viewModelFactory {
@@ -478,6 +503,28 @@ private fun saveToDownloads(container: AppContainer, context: Context, scope: Co
             val text = result.fold(
                 onSuccess = { context.getString(R.string.export_downloads_done, it, MediaStoreDownloadsWriter.DISPLAY_FOLDER) },
                 onFailure = { context.getString(R.string.export_downloads_failed) },
+            )
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+        }
+    }
+}
+
+/** Renders the report and stores it in Download/Laermwerk (no place names in the file name). */
+private fun saveReport(context: Context, scope: CoroutineScope, report: de.sprobst.laermwerk.report.Report) {
+    scope.launch {
+        val result = runCatching {
+            withContext(Dispatchers.IO) {
+                val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT).format(java.util.Date())
+                MediaStoreDownloadsWriter(context.contentResolver).write(
+                    "laermwerk-bericht-$stamp.pdf", "application/pdf",
+                    de.sprobst.laermwerk.report.ReportRenderer.render(report),
+                )
+            }
+        }
+        withContext(Dispatchers.Main) {
+            val text = result.fold(
+                onSuccess = { context.getString(R.string.report_saved, it, MediaStoreDownloadsWriter.DISPLAY_FOLDER) },
+                onFailure = { context.getString(R.string.report_failed) },
             )
             Toast.makeText(context, text, Toast.LENGTH_LONG).show()
         }

@@ -17,6 +17,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class CalibrationResultRoute(val id: Long, val purpose: de.sprobst.laermwerk.data.MeasurementPurpose)
 @Serializable object SettingsRoute
 @Serializable object HelpRoute
+@Serializable object ReportRoute
 
 /** Debug entry (adb intent extras), see MainActivity. */
 @Serializable data class DiagnosticsRoute(val source: String? = null, val autoStart: Boolean = false)
