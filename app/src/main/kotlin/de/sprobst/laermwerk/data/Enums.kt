@@ -17,4 +17,7 @@ enum class CalibrationMethod { CLASS2_METER, REFERENCE_APP }
  * the result screen. Rows written before schema version 2 count as NORMAL.
  */
 @kotlinx.serialization.Serializable
-enum class MeasurementPurpose { NORMAL, FLOOR, CALIBRATION }
+/** SPOT (K4) = spontaneous 30 s measurement after "too loud"; never part of the level comparison. */
+enum class MeasurementPurpose { NORMAL, FLOOR, CALIBRATION, SPOT }
+
+enum class SeriesState { RUNNING, DONE, ABORTED }

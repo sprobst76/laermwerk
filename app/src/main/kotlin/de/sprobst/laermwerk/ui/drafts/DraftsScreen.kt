@@ -38,6 +38,7 @@ internal fun purposeLabelRes(purpose: MeasurementPurpose): Int = when (purpose) 
     MeasurementPurpose.NORMAL -> R.string.purpose_normal
     MeasurementPurpose.FLOOR -> R.string.purpose_floor
     MeasurementPurpose.CALIBRATION -> R.string.purpose_calibration
+    MeasurementPurpose.SPOT -> R.string.purpose_spot
 }
 
 /** Unconfirmed measurements: open (result or calibration screen, by purpose) or delete. */

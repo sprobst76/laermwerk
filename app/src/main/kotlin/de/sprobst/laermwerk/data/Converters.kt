@@ -33,4 +33,10 @@ class Converters {
 
     @TypeConverter
     fun stringToMeasurementPurpose(value: String): MeasurementPurpose = MeasurementPurpose.valueOf(value)
+
+    @TypeConverter
+    fun seriesStateToString(value: SeriesState): String = value.name
+
+    @TypeConverter
+    fun stringToSeriesState(value: String): SeriesState = SeriesState.valueOf(value)
 }

@@ -201,6 +201,7 @@
     <string name="purpose_normal">Messung</string>
     <string name="purpose_floor">Ruhemessung (Systemgrundpegel)</string>
     <string name="purpose_calibration">Kalibriermessung</string>
+    <string name="purpose_spot">Spontanmessung</string>
     <string name="home_calibration">Kalibrierung</string>
     <string name="cal_intro">Ruhemessung und Kalibrierung gelten nur für die jeweilige Kombination aus Mikrofonquelle, Abtastrate und Format.</string>
     <string name="cal_floor_title">Ruhemessung</string>

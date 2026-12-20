@@ -1,6 +1,7 @@
 package de.sprobst.laermwerk.ui.compare
 
 import de.sprobst.laermwerk.data.Measurement
+import de.sprobst.laermwerk.data.MeasurementPurpose
 import de.sprobst.laermwerk.data.MeasurementStatus
 import de.sprobst.laermwerk.data.NoiseLevel
 import de.sprobst.laermwerk.data.Place
@@ -56,9 +57,13 @@ object CompareModel {
     /** Background measurements further away in time than this count as stale (plan C1). */
     const val BACKGROUND_MAX_AGE_MS = 60L * 60 * 1000
 
-    /** Only SAVED, not rejected measurements without HA_LEVEL_CHANGED take part (T19). */
+    /**
+     * Only SAVED, not rejected measurements without HA_LEVEL_CHANGED take part (T19). Spot, floor and calibration
+     * measurements never do (K2): their position or purpose is not comparable.
+     */
     fun isEligible(m: Measurement): Boolean =
         m.status == MeasurementStatus.SAVED &&
+            m.purpose == MeasurementPurpose.NORMAL &&
             !Validity.isRejected(m.flags) &&
             !Validity.has(m.flags, ValidityFlag.HA_LEVEL_CHANGED) &&
             level(m).isFinite()
