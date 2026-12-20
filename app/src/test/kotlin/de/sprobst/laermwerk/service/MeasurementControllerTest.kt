@@ -232,7 +232,8 @@ class MeasurementControllerTest {
 
     @Test
     fun liveSpectrogramIsFilledDuringMeasurementAndClearedOnNextStart() = runBlocking {
-        val c = controller()
+        // Real countdown delays: with an instant countdown the Countdown state is too short-lived to observe reliably.
+        val c = controller(sleep = { delay(it) })
         assertTrue(c.spectrogram.value.isEmpty())
         c.start(request(countdown = 1))
         assertTrue(c.awaitTerminal() is MeasurementState.Finished)

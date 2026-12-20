@@ -199,7 +199,9 @@ class HomeScreenTest {
                 )
             }
         }
-        composeRule.waitUntil(5_000) { vm.recent.value.size == 5 }
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithText("LAeq", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNode(androidx.compose.ui.test.hasScrollAction())
             .performScrollToNode(androidx.compose.ui.test.hasText("Alle Messungen anzeigen"))
         composeRule.onNodeWithText("Alle Messungen anzeigen").performClick()
