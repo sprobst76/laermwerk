@@ -196,6 +196,21 @@ Jede Stufe ist einzeln auslieferbar (eigener Release, auf dem Defy per Screensho
 
 Unverändert bleiben DSP, Audio-Pipeline, Vergleichsstatistik, Export CSV/JSON und die Sicherheitsregeln aus R2. Neu gegenüber dem UX-Entwurf ist, dass K2–K5 das Datenmodell erweitern; die Aussage „Messung, DSP, Datenbank und Export bleiben unverändert“ gilt nur für K1.
 
+## 7a. Beschlossen am 2026-12-20 (Stefan) und vertieft in D1/D2
+
+- **Home Assistant:** nur als spätere Option (K6), jetzt nichts anbinden, in HA nichts anlegen.
+- **Bericht:** erst zum Anschauen, aber von Anfang an so gebaut, dass er weitergegeben werden kann (D2 §3). Bis die Messkette geprüft ist, trägt jede Seite „VORLÄUFIG“.
+- **Relativ und absolut:** beides. ΔL wird immer auf Rohwerten gerechnet, der Absolutwert ist eine zweite Zahl mit Aussagestufe, berechnet und nicht gespeichert (D1 §A).
+- **Reihenfolge:** K1 → K2 → K3 → K3b → K4 → K5 → K6, K0 läuft parallel (D2 §1).
+- **Messreihe:** Aus → Reduziert → Normal → Party → Aus, je 3 × 60 s, für Berichte eine zweite Reihe an einem anderen Tag in umgekehrter Folge (D1 §B).
+- **„Zu laut“:** speichert sofort, misst optional 30 s mit; Start nur aus sichtbarer Activity, Standardort „Schlafzimmer“ (D2 §2).
+
+**Schema v3 (eine Migration, K2):** D2 §4 (`series`, `change`, Spalten an `measurement`/`loud_mark`, Zweck `SPOT`) plus die Kalibrierungserweiterung aus D1 §A (Referenzgerät, Signal, Streuung, Unsicherheit, Gültigkeitsbereich, OS-Build). Beides gehört in dieselbe Migration, damit das Defy nur einmal migriert wird.
+
+**Bekannte Stolpersteine für K2:** `CompareModel` muss auf `purpose == NORMAL` filtern und ΔL auf Rohwerten rechnen (statt Offsets zu mischen). Der Countdown braucht für die Kurzmessung eine Ausnahme vom 5-s-Minimum.
+
+**Vor jeder Weitergabe:** Messkettenprüfung (D1 §C, ca. 20 min, Rest von T11).
+
 ## 8. Offene Fragen an Stefan
 
 | # | Frage | Empfehlung |
