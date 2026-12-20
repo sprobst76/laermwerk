@@ -328,6 +328,8 @@
     <string name="result_position_note">Position (z. B. 1 m vor dem Ventil, Handy auf dem Bett)</string>
     <string name="result_note">Notiz</string>
     <string name="result_notes_save">Notizen speichern</string>
+    <string name="home_history_all">Alle Messungen anzeigen</string>
+    <string name="home_history_empty">Noch keine gespeicherten Messungen.</string>
     <string name="home_place_level">%1$s · %2$s</string>
     <string name="home_history_detail">%1$s · LAeq %2$s dB(A)</string>
     <string name="home_history_detail_relative">%1$s · LAeq %2$s dB(A) relativ</string>

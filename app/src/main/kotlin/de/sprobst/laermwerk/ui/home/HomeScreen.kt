@@ -69,6 +69,8 @@ fun HomeScreen(
     onDrafts: () -> Unit = {},
     /** Opens the list of "too loud" marks, where details can be added afterwards. */
     onLoudMarkList: () -> Unit = {},
+    /** Opens the complete history of saved measurements. */
+    onHistory: () -> Unit = {},
 ) {
     val recent by viewModel.recent.collectAsState()
     val draftCount by viewModel.draftCount.collectAsState()
@@ -150,6 +152,13 @@ fun HomeScreen(
                     HistoryRow(item, onOpenResult)
                     HorizontalDivider()
                 }
+                if (recent.size >= HomeViewModel.RECENT_LIMIT) {
+                    item {
+                        TextButton(onClick = onHistory, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.home_history_all))
+                        }
+                    }
+                }
             }
         }
     }
@@ -192,7 +201,7 @@ private fun StatusCard(item: RecentMeasurement?, onOpenResult: (Long) -> Unit) {
 }
 
 @Composable
-private fun HistoryRow(item: RecentMeasurement, onOpenResult: (Long) -> Unit) {
+internal fun HistoryRow(item: RecentMeasurement, onOpenResult: (Long) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

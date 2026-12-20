@@ -45,6 +45,7 @@ import de.sprobst.laermwerk.ui.compare.CompareViewModel
 import de.sprobst.laermwerk.ui.diagnostics.DiagnosticsScreen
 import de.sprobst.laermwerk.ui.home.HomeScreen
 import de.sprobst.laermwerk.ui.help.HelpScreen
+import de.sprobst.laermwerk.ui.home.HistoryScreen
 import de.sprobst.laermwerk.ui.home.HomeViewModel
 import de.sprobst.laermwerk.ui.measure.MeasureSetupScreen
 import de.sprobst.laermwerk.ui.loudmark.LoudMarkScreen
@@ -111,6 +112,23 @@ fun AppNavHost(
                 onExport = { exportAll(container, context, scope) },
                 onSaveDownloads = { saveToDownloads(container, context, scope) },
                 onDrafts = { navController.navigate(DraftsRoute) },
+                onHistory = { navController.navigate(HistoryRoute) },
+            )
+        }
+
+        composable<HistoryRoute> {
+            val viewModel: HomeViewModel = viewModel(
+                key = "history",
+                factory = viewModelFactory {
+                    initializer {
+                        HomeViewModel(container.measurementRepository, container.placeRepository)
+                    }
+                },
+            )
+            HistoryScreen(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onOpenResult = { id -> navController.navigate(ResultRoute(id)) },
             )
         }
 

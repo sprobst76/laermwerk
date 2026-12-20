@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import de.sprobst.laermwerk.ui.measure.TestMeasurements
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import de.sprobst.laermwerk.data.LaermwerkDatabase
 import de.sprobst.laermwerk.data.MeasurementRepository
 import de.sprobst.laermwerk.data.PlaceRepository
@@ -171,5 +172,61 @@ class HomeScreenTest {
             }
         }
         composeRule.onAllNodesWithText("unbestätigte", substring = true).assertCountEquals(0)
+    }
+
+    /** F6: Home shows the latest five; the full history is one tap away and lists every saved measurement. */
+    @Test
+    fun historyListsEveryMeasurementAndHomeLinksToIt() {
+        val repo = MeasurementRepository(db)
+        kotlinx.coroutines.runBlocking {
+            repeat(7) { i ->
+                repo.markSaved(
+                    repo.insertDraft(
+                        TestMeasurements.measurement(laeqDbfs = -50.0 - i)
+                            .copy(startedAt = 1_800_000_000_000L + i * 60_000L),
+                    ),
+                )
+            }
+        }
+        val vm = HomeViewModel(repo, PlaceRepository(db))
+        var historyOpened = 0
+        composeRule.setContent {
+            LaermwerkTheme {
+                HomeScreen(
+                    viewModel = vm,
+                    onMeasure = {}, onLoudMark = {}, onCompare = {}, onOpenResult = {},
+                    onSettings = {}, onHelp = {}, onHistory = { historyOpened++ },
+                )
+            }
+        }
+        composeRule.waitUntil(5_000) { vm.recent.value.size == 5 }
+        composeRule.onNode(androidx.compose.ui.test.hasScrollAction())
+            .performScrollToNode(androidx.compose.ui.test.hasText("Alle Messungen anzeigen"))
+        composeRule.onNodeWithText("Alle Messungen anzeigen").performClick()
+        assertEquals(1, historyOpened)
+        assertEquals(5, vm.recent.value.size)
+    }
+
+    @Test
+    fun historyScreenListsEverySavedMeasurement() {
+        val repo = MeasurementRepository(db)
+        kotlinx.coroutines.runBlocking {
+            repeat(7) { i ->
+                repo.markSaved(
+                    repo.insertDraft(
+                        TestMeasurements.measurement(laeqDbfs = -50.0 - i)
+                            .copy(startedAt = 1_800_000_000_000L + i * 60_000L),
+                    ),
+                )
+            }
+            repo.insertDraft(TestMeasurements.measurement()) // drafts stay out of the history
+        }
+        val vm = HomeViewModel(repo, PlaceRepository(db))
+        composeRule.setContent {
+            LaermwerkTheme { HistoryScreen(viewModel = vm, onBack = {}, onOpenResult = {}) }
+        }
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("LAeq", substring = true).fetchSemanticsNodes().size == 7
+        }
     }
 }

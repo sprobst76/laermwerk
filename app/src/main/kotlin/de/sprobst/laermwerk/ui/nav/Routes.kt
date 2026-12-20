@@ -8,6 +8,7 @@ import kotlinx.serialization.Serializable
 @Serializable object MeasuringRoute
 @Serializable data class ResultRoute(val id: Long)
 @Serializable object DraftsRoute
+@Serializable object HistoryRoute
 @Serializable object CompareRoute
 @Serializable object LoudMarkRoute
 @Serializable object CalibrationRoute

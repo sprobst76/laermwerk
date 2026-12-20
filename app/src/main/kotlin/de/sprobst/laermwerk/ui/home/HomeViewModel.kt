@@ -32,17 +32,25 @@ class HomeViewModel(
     measurements: MeasurementRepository,
     places: PlaceRepository,
 ) : ViewModel() {
-    /** The most recent SAVED measurements; drafts are not shown until the user confirms them. */
-    val recent: StateFlow<List<RecentMeasurement>> = combine(
+    /** All SAVED measurements, newest first; drafts are not shown until the user confirms them. */
+    private val saved = combine(
         measurements.observeMeasurements(),
         places.observeAll(),
     ) { all, placeList ->
         val names = placeList.associate { it.id to it.name }
         all.filter { it.status == MeasurementStatus.SAVED }
             .sortedByDescending { it.startedAt }
-            .take(RECENT_LIMIT)
             .map { it.toRecent(names, all) }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    }
+
+    /** The most recent SAVED measurements for the Home screen. */
+    val recent: StateFlow<List<RecentMeasurement>> = saved
+        .map { it.take(RECENT_LIMIT) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+
+    /** Every SAVED measurement (history screen, F6). */
+    val history: StateFlow<List<RecentMeasurement>> = saved
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
     /** Number of unconfirmed (DRAFT) measurements, shown as a hint on Home (R2 M1). */
     val draftCount: StateFlow<Int> = measurements.observeMeasurements()
