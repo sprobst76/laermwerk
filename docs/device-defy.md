@@ -121,3 +121,10 @@ Only the framework state and formats are established, not the signal path behavi
   shown (LAeq -46.5 dB(A) relative); this test draft remains among the unconfirmed measurements.
 - Not checked yet: look with a real signal (tone/pink noise) and in landscape.
 
+
+
+## v0.2.0 / v0.2.1 (K1) auf dem Defy, 2026-12-20
+- Installiert über Sichern, Deinstallieren, Installieren, Zurückspielen (CI-APK hat neue Signatur); danach `pm grant android.permission.RECORD_AUDIO`.
+- Home (uiautomator + Screenshot): Statuskarte „Lüftungsgerät · Normal, 1 dB unter „Aus““, großes „Zu laut“, „Messung starten“, Verlauf mit Differenzen; Ort „Gerät“ heißt jetzt „Lüftungsgerät“ (Umbenennung beim Öffnen der DB, Daten blieben erhalten).
+- Messscreen: ganze dB mit Hinweis „Vergleichswert (dB, unkalibriert)“, Soundteppich 200 dp mit Farbskala.
+- Ergebnis: Notizfelder da, „Position“ getippt und mit Speichern übernommen. Fehler in v0.2.0: ein Entwurf bekam keine Differenz („Noch kein Vergleich“, obwohl ein gespeichertes „Aus“ existierte); in v0.2.1 behoben und am Gerät bestätigt („2 dB unter „Aus““ bei Aus/Normal ohne echte Stufenänderung, also nur Rauschen).
