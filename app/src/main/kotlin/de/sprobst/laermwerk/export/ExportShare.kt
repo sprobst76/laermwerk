@@ -62,9 +62,10 @@ object ExportShare {
         placeNames: Map<Long, String> = emptyMap(),
         nowMillis: Long = System.currentTimeMillis(),
         zone: ZoneId = ZoneId.systemDefault(),
+        extras: ExportExtras = ExportExtras(),
     ): Intent {
         File(context.cacheDir, EXPORT_DIR).listFiles()?.forEach { it.delete() }
-        val files = buildDocuments(context, measurements, loudMarks, placeNames, nowMillis, zone)
+        val files = buildDocuments(context, measurements, loudMarks, placeNames, nowMillis, zone, extras)
             .map { writeFile(context, it.name, it.content) }
         return shareIntent(context, files)
     }
@@ -77,6 +78,7 @@ object ExportShare {
         placeNames: Map<Long, String> = emptyMap(),
         nowMillis: Long = System.currentTimeMillis(),
         zone: ZoneId = ZoneId.systemDefault(),
+        extras: ExportExtras = ExportExtras(),
     ): List<ExportFile> {
         val stamp = FILE_STAMP.format(Instant.ofEpochMilli(nowMillis).atZone(zone))
         return listOf(
@@ -88,6 +90,7 @@ object ExportShare {
                     measurements = measurements,
                     loudMarks = loudMarks,
                     appVersion = appVersionName(context),
+                    extras = extras,
                     zone = zone,
                     exportedAtMillis = nowMillis,
                     placeNames = placeNames,

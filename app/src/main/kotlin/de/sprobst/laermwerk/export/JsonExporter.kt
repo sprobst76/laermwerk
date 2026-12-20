@@ -1,7 +1,9 @@
 package de.sprobst.laermwerk.export
 
+import de.sprobst.laermwerk.data.Change
 import de.sprobst.laermwerk.data.LoudMark
 import de.sprobst.laermwerk.data.Measurement
+import de.sprobst.laermwerk.data.Series
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -15,12 +17,13 @@ private fun Double.finiteOrNull(): Double? = takeIf { it.isFinite() }
  */
 object JsonExporter {
     /** Version of the JSON layout; bump on any breaking change. */
-    const val FORMAT_VERSION = 1
+    const val FORMAT_VERSION = 2
 
     /** Shipped in `exportInfo.note` so the file explains its own semantics. */
     const val EXPORT_NOTE =
         "status DRAFT = unbestätigter Entwurf, SAVED = bestätigt. " +
-            "Pegel mit Suffix Dbfs sind rohe Werte ohne Kalibrieroffset; der Offset steht separat in calibrationOffsetDb."
+            "Pegel mit Suffix Dbfs sind rohe Werte ohne Kalibrieroffset; der Offset steht separat in calibrationOffsetDb. " +
+            "purpose SPOT = Spontanmessung, nicht im Stufenvergleich. seriesId/seriesStep ordnen eine Messung einer Messreihe zu."
 
     private val json = Json {
         prettyPrint = true
@@ -31,6 +34,7 @@ object JsonExporter {
         measurements: List<Measurement>,
         loudMarks: List<LoudMark>,
         appVersion: String,
+        extras: ExportExtras = ExportExtras(),
         zone: ZoneId = ZoneId.systemDefault(),
         exportedAtMillis: Long = System.currentTimeMillis(),
         placeNames: Map<Long, String> = emptyMap(),
@@ -44,6 +48,8 @@ object JsonExporter {
             ),
             measurements = measurements.map { it.toDto(zone, placeNames) },
             loudMarks = loudMarks.map { it.toDto(zone, placeNames) },
+            series = extras.series.map { it.toDto(zone, placeNames) },
+            changes = extras.changes.map { ChangeDto(it.id, isoTime(it.at, zone), it.text) },
         )
         return json.encodeToString(ExportDocument.serializer(), document)
     }
@@ -92,6 +98,20 @@ object JsonExporter {
         deviceModel = deviceModel,
         appVersion = appVersion,
         note = note,
+        seriesId = seriesId,
+        seriesStep = seriesStep,
+    )
+
+    private fun Series.toDto(zone: ZoneId, placeNames: Map<Long, String>) = SeriesDto(
+        id = id,
+        placeId = placeId,
+        placeName = placeNames[placeId],
+        startedAt = isoTime(startedAt, zone),
+        endedAt = endedAt?.let { isoTime(it, zone) },
+        state = state.name,
+        plan = json.parseToJsonElement(planJson),
+        positionNote = positionNote,
+        note = note,
     )
 
     private fun LoudMark.toDto(zone: ZoneId, placeNames: Map<Long, String>) = LoudMarkDto(
@@ -105,6 +125,8 @@ object JsonExporter {
         relVent = relVent,
         bypass = bypass,
         note = note,
+        measurementId = measurementId,
+        spotOutcome = spotOutcome,
     )
 }
 
@@ -113,7 +135,30 @@ data class ExportDocument(
     val exportInfo: ExportInfo,
     val measurements: List<MeasurementDto>,
     val loudMarks: List<LoudMarkDto>,
+    /** Format version 2; empty in older files. */
+    val series: List<SeriesDto> = emptyList(),
+    val changes: List<ChangeDto> = emptyList(),
 )
+
+/** Series and installation changes that go into the JSON export (format version 2). */
+data class ExportExtras(val series: List<Series> = emptyList(), val changes: List<Change> = emptyList())
+
+@Serializable
+data class SeriesDto(
+    val id: Long,
+    val placeId: Long,
+    val placeName: String?,
+    val startedAt: String,
+    val endedAt: String?,
+    /** RUNNING, DONE or ABORTED. */
+    val state: String,
+    val plan: JsonElement,
+    val positionNote: String?,
+    val note: String?,
+)
+
+@Serializable
+data class ChangeDto(val id: Long, val at: String, val text: String)
 
 @Serializable
 data class ExportInfo(
@@ -171,6 +216,9 @@ data class MeasurementDto(
     val deviceModel: String,
     val appVersion: String,
     val note: String?,
+    /** Format version 2: series membership; null for single measurements. */
+    val seriesId: Long? = null,
+    val seriesStep: Int? = null,
 )
 
 @Serializable
@@ -186,4 +234,7 @@ data class LoudMarkDto(
     val relVent: Double?,
     val bypass: Boolean?,
     val note: String?,
+    /** Format version 2: the spot measurement started by this mark and its outcome. */
+    val measurementId: Long? = null,
+    val spotOutcome: String? = null,
 )

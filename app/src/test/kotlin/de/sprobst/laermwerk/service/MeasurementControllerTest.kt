@@ -185,6 +185,17 @@ class MeasurementControllerTest {
     }
 
     @Test
+    fun seriesTagsOfRequestAreStoredWithTheDraft() = runBlocking {
+        val store = FakeStore()
+        val c = controller(store = store)
+        assertTrue(c.start(request().copy(seriesId = 42L, seriesStep = 7)))
+        assertTrue(c.awaitTerminal() is MeasurementState.Finished)
+        val m = store.inserted.single()
+        assertEquals(42L, m.seriesId)
+        assertEquals(7, m.seriesStep)
+    }
+
+    @Test
     fun calibrationFloorAndHaFlagsAreApplied() = runBlocking {
         val cal = Calibration(7, "UNPROCESSED", 48_000, "PCM_16BIT", 100.0, CalibrationMethod.CLASS2_METER, 60.0, 0, true)
         val store = FakeStore(floor = SystemFloorRef(-30.0), calibration = cal)

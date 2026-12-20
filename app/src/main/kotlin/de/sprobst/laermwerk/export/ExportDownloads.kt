@@ -71,8 +71,9 @@ object ExportDownloads {
         placeNames: Map<Long, String> = emptyMap(),
         nowMillis: Long = System.currentTimeMillis(),
         zone: ZoneId = ZoneId.systemDefault(),
+        extras: ExportExtras = ExportExtras(),
     ): Result<Int> = runCatching {
-        val docs = ExportShare.buildDocuments(context, measurements, loudMarks, placeNames, nowMillis, zone)
+        val docs = ExportShare.buildDocuments(context, measurements, loudMarks, placeNames, nowMillis, zone, extras)
         docs.forEach { writer.write(it.name, ExportShare.mimeForName(it.name), it.content.toByteArray(Charsets.UTF_8)) }
         docs.size
     }

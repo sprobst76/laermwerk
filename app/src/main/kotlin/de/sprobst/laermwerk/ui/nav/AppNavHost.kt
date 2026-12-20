@@ -61,6 +61,7 @@ import de.sprobst.laermwerk.ui.permissions.AppPermission
 import de.sprobst.laermwerk.ui.permissions.PermissionGate
 import de.sprobst.laermwerk.ui.drafts.DraftsScreen
 import de.sprobst.laermwerk.ui.drafts.DraftsViewModel
+import de.sprobst.laermwerk.export.ExportExtras
 import de.sprobst.laermwerk.ui.series.SeriesScreen
 import de.sprobst.laermwerk.ui.series.SeriesSetupScreen
 import de.sprobst.laermwerk.ui.series.SeriesViewModel
@@ -439,7 +440,8 @@ private fun exportAll(container: AppContainer, context: Context, scope: Coroutin
             val measurements = container.measurementRepository.observeMeasurements().first()
             val marks = container.loudMarkRepository.observeAll().first()
             val placeNames = container.placeRepository.observeAll().first().associate { it.id to it.name }
-            withContext(Dispatchers.IO) { ExportShare.exportAll(context, measurements, marks, placeNames) }
+            val extras = exportExtras(container)
+            withContext(Dispatchers.IO) { ExportShare.exportAll(context, measurements, marks, placeNames, extras = extras) }
         }.getOrNull()
         withContext(Dispatchers.Main) {
             if (intent == null) {
@@ -451,6 +453,11 @@ private fun exportAll(container: AppContainer, context: Context, scope: Coroutin
     }
 }
 
+private suspend fun exportExtras(container: AppContainer) = ExportExtras(
+    series = container.seriesRepository.observeAll().first(),
+    changes = container.seriesRepository.observeChanges().first(),
+)
+
 /** Saves the export files to Download/Laermwerk via MediaStore and reports the outcome in a toast. */
 private fun saveToDownloads(container: AppContainer, context: Context, scope: CoroutineScope) {
     scope.launch {
@@ -458,9 +465,11 @@ private fun saveToDownloads(container: AppContainer, context: Context, scope: Co
             val measurements = container.measurementRepository.observeMeasurements().first()
             val marks = container.loudMarkRepository.observeAll().first()
             val placeNames = container.placeRepository.observeAll().first().associate { it.id to it.name }
+            val extras = exportExtras(container)
             withContext(Dispatchers.IO) {
                 ExportDownloads.saveAll(
                     context, MediaStoreDownloadsWriter(context.contentResolver), measurements, marks, placeNames,
+                    extras = extras,
                 ).getOrThrow()
             }
         }

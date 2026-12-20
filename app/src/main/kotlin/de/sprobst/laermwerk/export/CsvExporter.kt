@@ -23,11 +23,12 @@ object CsvExporter {
         "l10Dbfs", "l90Dbfs", "l95Dbfs", "calibrationOffsetDb", "calibrationId", "spectrumZJson",
         "blockLeqJson", "peakHz", "peakProminenceDb", "tonalBandsJson", "floorLaeqDbfs", "flags",
         "audioSource", "sampleRate", "encoding", "effectiveBits", "effectsJson", "deviceModel",
-        "appVersion", "note",
+        "appVersion", "note", "seriesId", "seriesStep",
     )
 
     val LOUD_MARK_HEADER: List<String> = listOf(
         "id", "at", "placeId", "placeName", "rating", "haStatus", "haLevel", "relVent", "bypass", "note",
+        "measurementId", "spotOutcome",
     )
 
     /** [placeNames] maps place id to display name; ids missing from it (or deleted places) yield an empty cell. */
@@ -97,6 +98,8 @@ object CsvExporter {
         m.deviceModel,
         m.appVersion,
         plain(m.note),
+        plain(m.seriesId),
+        plain(m.seriesStep),
     )
 
     private fun loudMarkRow(l: LoudMark, zone: ZoneId, placeNames: Map<Long, String>): List<String> = listOf(
@@ -110,6 +113,8 @@ object CsvExporter {
         num(l.relVent),
         plain(l.bypass),
         plain(l.note),
+        plain(l.measurementId),
+        plain(l.spotOutcome),
     )
 
     /** Quotes a cell that contains the separator, quotes or line breaks; doubles embedded quotes. */

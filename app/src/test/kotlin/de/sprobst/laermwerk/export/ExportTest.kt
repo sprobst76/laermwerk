@@ -2,12 +2,15 @@ package de.sprobst.laermwerk.export
 
 import android.content.Intent
 import android.net.Uri
+import de.sprobst.laermwerk.data.Change
 import de.sprobst.laermwerk.data.HaStatus
 import de.sprobst.laermwerk.data.LoudMark
 import de.sprobst.laermwerk.data.Measurement
 import de.sprobst.laermwerk.data.MeasurementPurpose
 import de.sprobst.laermwerk.data.MeasurementStatus
 import de.sprobst.laermwerk.data.NoiseLevel
+import de.sprobst.laermwerk.data.Series
+import de.sprobst.laermwerk.data.SeriesState
 import kotlinx.serialization.json.JsonArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -104,7 +107,7 @@ class ExportTest {
                 "haStatus;haLevelStart;haLevelEnd;relVentStart;relVentEnd;bypassStart;bypassEnd;" +
                 "haLevelLastChanged;laeqDbfs;lafmaxDbfs;lafminDbfs;l10Dbfs;l90Dbfs;l95Dbfs;calibrationOffsetDb;" +
                 "calibrationId;spectrumZJson;blockLeqJson;peakHz;peakProminenceDb;tonalBandsJson;floorLaeqDbfs;" +
-                "flags;audioSource;sampleRate;encoding;effectiveBits;effectsJson;deviceModel;appVersion;note",
+                "flags;audioSource;sampleRate;encoding;effectiveBits;effectsJson;deviceModel;appVersion;note;seriesId;seriesStep",
             header,
         )
     }
@@ -153,8 +156,8 @@ class ExportTest {
     fun csvLoudMarksAreASeparateDocument() {
         val csv = CsvExporter.loudMarks(listOf(loudMark()), berlin)
         val lines = csv.removePrefix(CsvExporter.BOM).lines().filter { it.isNotEmpty() }
-        assertEquals("id;at;placeId;placeName;rating;haStatus;haLevel;relVent;bypass;note", lines[0])
-        assertEquals("1;1970-01-01T01:00:01+01:00;;;4;UNREACHABLE;;0,25;true;", lines[1])
+        assertEquals("id;at;placeId;placeName;rating;haStatus;haLevel;relVent;bypass;note;measurementId;spotOutcome", lines[0])
+        assertEquals("1;1970-01-01T01:00:01+01:00;;;4;UNREACHABLE;;0,25;true;;;", lines[1])
         assertEquals(2, lines.size)
     }
 
@@ -188,11 +191,11 @@ class ExportTest {
             exportedAtMillis = 0L,
             placeNames = livingRoom,
         )
-        assertTrue(text.contains("\"formatVersion\": 1"))
+        assertTrue(text.contains("\"formatVersion\": 2"))
         val doc = JsonExporter.parse(text)
 
         assertEquals(JsonExporter.FORMAT_VERSION, doc.exportInfo.formatVersion)
-        assertEquals(1, doc.exportInfo.formatVersion)
+        assertEquals(2, doc.exportInfo.formatVersion)
         assertEquals("0.1.0", doc.exportInfo.appVersion)
         assertEquals("1970-01-01T01:00:00+01:00", doc.exportInfo.exportedAt)
         assertTrue(doc.exportInfo.note.contains("DRAFT"))
@@ -215,6 +218,59 @@ class ExportTest {
         assertEquals("UNREACHABLE", doc.loudMarks[0].haStatus)
         assertNull(doc.loudMarks[0].note)
         assertEquals(true, doc.loudMarks[0].bypass)
+    }
+
+    @Test
+    fun jsonFormatVersion2CarriesSeriesChangesAndLinks() {
+        val series = Series(
+            id = 5, placeId = 1, startedAt = 0L, endedAt = 60_000L, state = SeriesState.DONE,
+            planJson = """{"steps":[{"level":"OFF","repeats":3,"durationS":60}]}""",
+            positionNote = "1 m vor dem Ventil", note = null,
+        )
+        val text = JsonExporter.export(
+            measurements = listOf(measurement().copy(seriesId = 5, seriesStep = 2)),
+            loudMarks = listOf(loudMark().copy(measurementId = 9, spotOutcome = "OK")),
+            appVersion = "0.3.0",
+            zone = berlin,
+            exportedAtMillis = 0L,
+            placeNames = livingRoom,
+            extras = ExportExtras(listOf(series), listOf(Change(id = 1, at = 0L, text = "Filter getauscht"))),
+        )
+        val doc = JsonExporter.parse(text)
+        assertEquals(5L, doc.measurements.single().seriesId)
+        assertEquals(2, doc.measurements.single().seriesStep)
+        assertEquals(9L, doc.loudMarks.single().measurementId)
+        assertEquals("OK", doc.loudMarks.single().spotOutcome)
+        val s = doc.series.single()
+        assertEquals("DONE", s.state)
+        assertEquals("1970-01-01T01:01:00+01:00", s.endedAt)
+        assertTrue(s.plan.toString().contains("\"repeats\":3"))
+        assertEquals("Filter getauscht", doc.changes.single().text)
+        assertTrue(doc.exportInfo.note.contains("SPOT"))
+    }
+
+    @Test
+    fun csvAppendsSeriesColumnsAtTheEndOnly() {
+        assertEquals(listOf("seriesId", "seriesStep"), CsvExporter.MEASUREMENT_HEADER.takeLast(2))
+        assertEquals(listOf("measurementId", "spotOutcome"), CsvExporter.LOUD_MARK_HEADER.takeLast(2))
+        val row = columns(
+            CsvExporter.MEASUREMENT_HEADER,
+            dataRow(CsvExporter.measurements(listOf(measurement().copy(seriesId = 5, seriesStep = 2)), berlin)),
+        )
+        assertEquals("5", row["seriesId"])
+        assertEquals("2", row["seriesStep"])
+    }
+
+    @Test
+    fun oldVersion1FilesWithoutNewFieldsStillParse() {
+        val old = JsonExporter.export(
+            measurements = listOf(measurement()), loudMarks = emptyList(), appVersion = "0.2.1", zone = berlin,
+            exportedAtMillis = 0L, placeNames = livingRoom,
+        ).replace("\"seriesId\": null,", "").replace("\"seriesStep\": null,", "")
+            .replace("\"formatVersion\": 2", "\"formatVersion\": 1")
+        val doc = JsonExporter.parse(old)
+        assertEquals(1, doc.exportInfo.formatVersion)
+        assertTrue(doc.series.isEmpty())
     }
 
     @Test
