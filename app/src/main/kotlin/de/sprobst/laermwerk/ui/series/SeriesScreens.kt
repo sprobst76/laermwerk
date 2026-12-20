@@ -126,13 +126,13 @@ fun SeriesScreen(
         ) {
             if (progress == null) return@Column
             placeName?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-            LinearProgressIndicator(
-                progress = { progress.completed.toFloat() / progress.total.coerceAtLeast(1) },
-                modifier = Modifier.fillMaxWidth(),
-            )
             Text(
                 stringResource(R.string.series_progress, progress.completed, progress.total),
                 style = MaterialTheme.typography.bodyMedium,
+            )
+            LinearProgressIndicator(
+                progress = { progress.completed.toFloat() / progress.total.coerceAtLeast(1) },
+                modifier = Modifier.fillMaxWidth(),
             )
             state.notice?.let { n ->
                 Card(modifier = Modifier.fillMaxWidth()) {
@@ -171,10 +171,12 @@ fun SeriesScreen(
                             textAlign = TextAlign.Center,
                         )
                         if (spectrogram != null) SpectrogramView(spectrogram)
+                    }
+                    Text(measuringText(state.measuring), style = MaterialTheme.typography.titleLarge)
+                    if (running != null) {
                         val fraction = if (running.durationS > 0) (running.elapsedS / running.durationS).toFloat() else 0f
                         LinearProgressIndicator(progress = { fraction.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
                     }
-                    Text(measuringText(state.measuring), style = MaterialTheme.typography.titleLarge)
                     OutlinedButton(onClick = { viewModel.abortRun() }, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.series_abort_run))
                     }
