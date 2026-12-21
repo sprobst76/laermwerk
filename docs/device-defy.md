@@ -164,3 +164,12 @@ Only the framework state and formats are established, not the signal path behavi
 - Nach 17:04 zwei Messungen (Aus und Normal, je 30 s) gefahren und gespeichert. Bericht zeigt den Abschnitt „Vorher / nachher“ („vorher ±0 dB, nachher −18 dB, Aenderung −18 dB“), im gespeicherten PDF per `pdftotext` bestaetigt (1 Seite A4).
 - Die Zahlen sind Testunsinn: Die „Normal“-Messung war nur Raumrauschen und leiser als die „Aus“-Messung (Streuung der Aus-Gruppe ±9,8 dB, weil meine Testmessungen verschieden laut waren). Der Bericht nennt das trotzdem „nicht wahrnehmbar“; siehe CLAUDE.md (negative ΔL).
 - Nicht geprueft: Aenderung ohne Messungen auf einer Seite (nur per Modelltest), mehrere Aenderungen, Loeschen/Bearbeiten (gibt es nicht).
+
+## v0.5.1 (Loeschen, negative Delta) auf dem Defy, 2026-12-21
+
+- Backup 446 KB mit DB geprueft, SHA-256 geprueft, Neuinstallation und Rueckspielen, `versionName` 0.5.1, Daten erhalten.
+- Mehr > Aenderungen: „Loeschen“ fragt nach („Aenderung loeschen?“); nach Bestaetigung steht „Noch keine Aenderung eingetragen.“
+- Verlauf (Alle Messungen): „Loeschen“ je Zeile mit Rueckfrage („Messung loeschen?“); die Messung 17:06 verschwand aus der Liste.
+- Nicht am Geraet geprueft: negative ΔL im PDF (nur per Modelltest), der Keystore-Workflow (braucht das Secret von Stefan).
+- Testdaten: Die Aenderung „Schalldaempfer_eingebaut“ und die Messung vom 21.12. 17:06 wurden geloescht; die uebrigen Testmessungen (20.12. und 21.12. 17:05) liegen noch auf dem Geraet.
+
