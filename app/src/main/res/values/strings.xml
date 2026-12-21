@@ -381,4 +381,10 @@
     <string name="changes_add">Änderung jetzt eintragen</string>
     <string name="changes_empty">Noch keine Änderung eingetragen.</string>
     <string name="home_changes">Änderungen</string>
+    <string name="history_delete">Löschen</string>
+    <string name="history_cancel">Abbrechen</string>
+    <string name="history_delete_title">Messung löschen?</string>
+    <string name="history_delete_text">Die Messung wird endgültig entfernt und fließt nicht mehr in Vergleich und Bericht ein.</string>
+    <string name="changes_delete_title">Änderung löschen?</string>
+    <string name="changes_delete_text">Der Eintrag wird endgültig entfernt. Der Bericht teilt dann nicht mehr an dieser Änderung.</string>
 </resources>

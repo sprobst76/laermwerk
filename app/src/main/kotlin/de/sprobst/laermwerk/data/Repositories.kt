@@ -139,6 +139,8 @@ class SeriesRepository(private val db: LaermwerkDatabase, private val clock: () 
 
     fun observeChanges(): Flow<List<Change>> = changes.observeAll()
 
+    suspend fun deleteChange(change: Change) = changes.delete(change)
+
     suspend fun addChange(text: String, at: Long = clock()): Long {
         require(text.isNotBlank()) { "change text must not be blank" }
         return changes.insert(Change(at = at, text = text.trim()))

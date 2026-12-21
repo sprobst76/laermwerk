@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** One row of the "last measurements" list. */
 data class RecentMeasurement(
@@ -29,7 +30,7 @@ data class RecentMeasurement(
 )
 
 class HomeViewModel(
-    measurements: MeasurementRepository,
+    private val measurements: MeasurementRepository,
     places: PlaceRepository,
 ) : ViewModel() {
     /** All SAVED measurements, newest first; drafts are not shown until the user confirms them. */
@@ -56,6 +57,13 @@ class HomeViewModel(
     val draftCount: StateFlow<Int> = measurements.observeMeasurements()
         .map { all -> all.count { it.status == MeasurementStatus.DRAFT } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0)
+
+    /** Deletes a saved measurement for good (e.g. test data); comparisons recompute from what is left. */
+    fun delete(id: Long) {
+        viewModelScope.launch {
+            measurements.getMeasurement(id)?.let { measurements.delete(it) }
+        }
+    }
 
     private fun Measurement.toRecent(names: Map<Long, String>, all: List<Measurement>) =
         RecentMeasurement(

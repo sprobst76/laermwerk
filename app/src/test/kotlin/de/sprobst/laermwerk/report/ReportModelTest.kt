@@ -200,4 +200,18 @@ class ReportModelTest {
             assertFalse("found \"$w\"", text.contains(w, ignoreCase = true))
         }
     }
+
+    @Test
+    fun quieterThanOffIsNamedAsSuchAndNotCalledImperceptible() {
+        val rows = listOf(
+            row(level = NoiseLevel.OFF),
+            row(level = NoiseLevel.NORMAL, comparison = cmp(-16.0, a = Audibility.NOT_PERCEPTIBLE)),
+        )
+        val r = ReportModel.build(input(rows))
+        val sentence = r.places.single().sentence
+        assertTrue(sentence, sentence.contains("unter „Aus“"))
+        assertTrue(sentence, sentence.contains("Messung prüfen"))
+        assertFalse(sentence, sentence.contains("nicht wahrnehmbar"))
+        assertEquals("leiser als „Aus“", r.places.single().cells.last().audibility)
+    }
 }

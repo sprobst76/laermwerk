@@ -69,11 +69,7 @@ fun ReportScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            report.provisional?.let {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Text(it, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.error)
-                }
-            }
+            // The provisional banner is part of every PDF page, so the preview shows it; no extra card.
             // The preview is the real PDF, rendered page by page, so what you see is what gets saved.
             val context = LocalContext.current
             val pages by produceState<Result<List<Bitmap>>?>(initialValue = null, report) {

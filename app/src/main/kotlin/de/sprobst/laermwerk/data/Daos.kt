@@ -158,6 +158,9 @@ interface ChangeDao {
     @Insert
     suspend fun insert(change: Change): Long
 
+    @Delete
+    suspend fun delete(change: Change)
+
     @Query("SELECT * FROM change ORDER BY at DESC")
     fun observeAll(): Flow<List<Change>>
 }

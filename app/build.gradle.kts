@@ -21,8 +21,8 @@ android {
         applicationId = "de.sprobst.laermwerk"
         minSdk = 30
         targetSdk = 37
-        versionCode = 10
-        versionName = "0.5.0"
+        versionCode = 11
+        versionName = "0.5.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

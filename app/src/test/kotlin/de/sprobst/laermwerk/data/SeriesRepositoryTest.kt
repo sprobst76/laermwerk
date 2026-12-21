@@ -83,4 +83,14 @@ class SeriesRepositoryTest {
         assertThrows(IllegalArgumentException::class.java) { runBlocking { repo.addChange("   ") } }
         Unit
     }
+
+    @Test
+    fun deletedChangeIsGone() = runBlocking {
+        repo.addChange("Filter getauscht", at = 100L)
+        repo.addChange("Ventil neu eingestellt", at = 200L)
+        val first = repo.observeChanges().first().last()
+        repo.deleteChange(first)
+        assertEquals(listOf("Ventil neu eingestellt"), repo.observeChanges().first().map { it.text })
+        Unit
+    }
 }

@@ -8,15 +8,18 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -48,6 +51,10 @@ class ChangesViewModel(private val repository: SeriesRepository) : ViewModel() {
         return true
     }
 
+    fun delete(change: Change) {
+        viewModelScope.launch { repository.deleteChange(change) }
+    }
+
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
     }
@@ -57,6 +64,7 @@ class ChangesViewModel(private val repository: SeriesRepository) : ViewModel() {
 fun ChangesScreen(viewModel: ChangesViewModel, onBack: () -> Unit) {
     val changes by viewModel.changes.collectAsState()
     var text by rememberSaveable { mutableStateOf("") }
+    var pendingDelete by remember { mutableStateOf<Change?>(null) }
     AppScaffold(title = stringResource(R.string.changes_title), onBack = onBack) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
@@ -83,11 +91,30 @@ fun ChangesScreen(viewModel: ChangesViewModel, onBack: () -> Unit) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(formatDate(c.at), style = MaterialTheme.typography.labelMedium)
                             Text(c.text, style = MaterialTheme.typography.bodyLarge)
+                            TextButton(onClick = { pendingDelete = c }) {
+                                Text(stringResource(R.string.history_delete))
+                            }
                         }
                     }
                 }
             }
         }
+    }
+    pendingDelete?.let { c ->
+        AlertDialog(
+            onDismissRequest = { pendingDelete = null },
+            title = { Text(stringResource(R.string.changes_delete_title)) },
+            text = { Text(stringResource(R.string.changes_delete_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.delete(c)
+                    pendingDelete = null
+                }) { Text(stringResource(R.string.history_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.history_cancel)) }
+            },
+        )
     }
 }
 

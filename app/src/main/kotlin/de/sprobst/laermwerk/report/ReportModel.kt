@@ -133,7 +133,11 @@ object ReportModel {
             else -> {
                 val c = loudest.comparison!!
                 val stufe = levelLabel.getValue(loudest.level)
-                if (c.bound == Bound.EXACT && c.deltaL.roundToInt() == 0) {
+                if (c.bound == Bound.EXACT && c.deltaL.roundToInt() < 0) {
+                    // A level quieter than "Aus" at the same place is implausible for a ventilation step.
+                    "$name: Stufe $stufe liegt ${deltaText(c.deltaL, c.bound)} unter „Aus“ am selben Ort " +
+                        "(leiser als „Aus“, Messung prüfen)."
+                } else if (c.bound == Bound.EXACT && c.deltaL.roundToInt() == 0) {
                     "$name: Stufe $stufe unterscheidet sich nicht von „Aus“ am selben Ort " +
                         "(${deltaText(c.deltaL, c.bound)}, ${audibilityWord(c.audibility)}, Faustregel)."
                 } else {
@@ -151,7 +155,13 @@ object ReportModel {
             level = row.level,
             n = row.n,
             delta = c?.let { deltaText(it.deltaL, it.bound) },
-            audibility = c?.let { audibilityWord(it.audibility) },
+            audibility = c?.let {
+                if (it.bound == Bound.EXACT && it.deltaL.roundToInt() < 0) {
+                    "leiser als „Aus“"
+                } else {
+                    audibilityWord(it.audibility)
+                }
+            },
             reliability = when {
                 row.level == NoiseLevel.OFF -> "Bezugswert"
                 c == null -> "kein Vergleich möglich"
