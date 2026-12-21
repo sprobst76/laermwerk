@@ -120,8 +120,14 @@ object ReportModel {
             loudest == null -> "$name: kein Vergleich möglich (keine passende Messung „Aus“ am selben Ort)."
             else -> {
                 val c = loudest.comparison!!
-                "$name: Stufe ${levelLabel.getValue(loudest.level)} liegt ${deltaText(c.deltaL, c.bound)} " +
-                    "gegenüber „Aus“ am selben Ort (${audibilityWord(c.audibility)}, Faustregel)."
+                val stufe = levelLabel.getValue(loudest.level)
+                if (c.bound == Bound.EXACT && c.deltaL.roundToInt() == 0) {
+                    "$name: Stufe $stufe unterscheidet sich nicht von „Aus“ am selben Ort " +
+                        "(${deltaText(c.deltaL, c.bound)}, ${audibilityWord(c.audibility)}, Faustregel)."
+                } else {
+                    "$name: Stufe $stufe liegt ${deltaText(c.deltaL, c.bound)} " +
+                        "gegenüber „Aus“ am selben Ort (${audibilityWord(c.audibility)}, Faustregel)."
+                }
             }
         }
         return ReportPlace(name, sentence, cells)

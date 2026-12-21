@@ -14,17 +14,17 @@ import java.io.ByteArrayOutputStream
  */
 object ReportRenderer {
     private const val PAGE_W = 595
-    private const val PAGE_H = 842
+    internal const val PAGE_H = 842
     private const val MARGIN = 48f
     private const val TOP = 56f
-    private const val BOTTOM = PAGE_H - 56f
+    internal const val BOTTOM = PAGE_H - 56f
 
-    private val INK = Color.rgb(0x16, 0x1D, 0x1F)
-    private val TEAL = Color.rgb(0x00, 0x6A, 0x6A)
-    private val WARN = Color.rgb(0xB0, 0x3A, 0x00)
+    private val INK = 0xFF161D1F.toInt()
+    private val TEAL = 0xFF006A6A.toInt()
+    private val WARN = 0xFFB03A00.toInt()
 
     /** One wrapped line to paint. */
-    private data class Line(val text: String, val size: Float, val bold: Boolean, val color: Int, val indent: Float, val gapBefore: Float)
+    internal data class Line(val text: String, val size: Float, val bold: Boolean, val color: Int, val indent: Float, val gapBefore: Float)
 
     fun render(report: Report): ByteArray {
         val measure = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -110,7 +110,7 @@ object ReportRenderer {
         de.sprobst.laermwerk.data.NoiseLevel.PARTY -> "Party"
     }
 
-    private fun paginate(lines: List<Line>): List<List<Line>> {
+    internal fun paginate(lines: List<Line>): List<List<Line>> {
         val pages = mutableListOf<MutableList<Line>>()
         var cur = mutableListOf<Line>()
         var y = TOP + 22f // room for the provisional banner on every page

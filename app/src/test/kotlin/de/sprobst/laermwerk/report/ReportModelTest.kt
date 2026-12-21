@@ -144,4 +144,12 @@ class ReportModelTest {
         assertTrue(r.period.startsWith("Zeitraum: "))
         assertNotNull(r.title)
     }
+
+    @Test
+    fun zeroDifferenceReadsAsNoDifferenceNotPlusMinusSentence() {
+        val rows = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.NORMAL, comparison = cmp(0.2, a = Audibility.NOT_PERCEPTIBLE)))
+        val sentence = ReportModel.build(input(rows)).places.single().sentence
+        assertTrue(sentence, sentence.contains("unterscheidet sich nicht von „Aus“"))
+        assertFalse(sentence, sentence.contains("liegt ±0"))
+    }
 }

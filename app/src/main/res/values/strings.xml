@@ -369,6 +369,8 @@
     <string name="report_name_label">Bezeichnung im Bericht (wird nicht gespeichert)</string>
     <string name="report_tier">Aussagestufe %1$s</string>
     <string name="report_privacy">Ortsnamen erscheinen im Bericht. Notizen und Positionstexte nicht.</string>
+    <string name="report_page_desc">Berichtsseite %1$d von %2$d</string>
+    <string name="report_preview_failed">Die Vorschau konnte nicht erzeugt werden. Speichern ist trotzdem möglich.</string>
     <string name="report_save">Bericht als PDF in Downloads speichern</string>
     <string name="report_saved">Bericht gespeichert: %1$s in %2$s</string>
     <string name="report_failed">Bericht konnte nicht gespeichert werden.</string>
