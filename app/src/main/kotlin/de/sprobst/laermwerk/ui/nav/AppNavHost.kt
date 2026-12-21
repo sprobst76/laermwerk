@@ -62,6 +62,8 @@ import de.sprobst.laermwerk.ui.permissions.PermissionGate
 import de.sprobst.laermwerk.ui.drafts.DraftsScreen
 import de.sprobst.laermwerk.ui.drafts.DraftsViewModel
 import de.sprobst.laermwerk.export.ExportExtras
+import de.sprobst.laermwerk.ui.changes.ChangesScreen
+import de.sprobst.laermwerk.ui.changes.ChangesViewModel
 import de.sprobst.laermwerk.ui.report.ReportScreen
 import de.sprobst.laermwerk.ui.report.ReportViewModel
 import de.sprobst.laermwerk.ui.series.SeriesScreen
@@ -116,6 +118,7 @@ fun AppNavHost(
                 onOpenResult = { id -> navController.navigate(ResultRoute(id)) },
                 onSettings = { navController.navigate(SettingsRoute) },
                 onReport = { navController.navigate(ReportRoute) },
+                onChanges = { navController.navigate(ChangesRoute) },
                 onHelp = { navController.navigate(HelpRoute) },
                 onCalibration = { navController.navigate(CalibrationRoute) },
                 onExport = { exportAll(container, context, scope) },
@@ -332,6 +335,7 @@ fun AppNavHost(
                         ReportViewModel(
                             container.measurementRepository,
                             container.placeRepository,
+                            container.seriesRepository,
                             deviceModel = android.os.Build.MODEL,
                             appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?",
                         )
@@ -343,6 +347,13 @@ fun AppNavHost(
                 onBack = { navController.popBackStack() },
                 onSave = { report -> saveReport(context, scope, report) },
             )
+        }
+
+        composable<ChangesRoute> {
+            val viewModel: ChangesViewModel = viewModel(
+                factory = viewModelFactory { initializer { ChangesViewModel(container.seriesRepository) } },
+            )
+            ChangesScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
         }
 
         composable<CompareRoute> {

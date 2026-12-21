@@ -34,7 +34,17 @@ data class ReportInput(
     val title: String = "Wohnung",
     /** True once the measurement chain check (K0) has passed; until then every page says "Vorläufig". */
     val chainVerified: Boolean = false,
+    /** Latest installation change with comparison rows before and after it; null without usable data on both sides. */
+    val change: ReportChange? = null,
 )
+
+/** A dated change (e.g. "Schalldämpfer eingebaut") with the comparison rows of the time before and after it. */
+data class ReportChange(val at: Long, val text: String, val before: List<CompareRow>, val after: List<CompareRow>)
+
+/** One place x level line of the before/after table; the difference needs a comparison on both sides. */
+data class BeforeAfterLine(val place: String, val level: String, val before: String, val after: String, val change: String)
+
+data class BeforeAfter(val heading: String, val lines: List<BeforeAfterLine>, val note: String)
 
 /** One place x level cell of the matrix. */
 data class ReportCell(
@@ -69,6 +79,7 @@ data class Report(
     val methodLines: List<String>,
     val mandatory: List<String>,
     val appendix: List<AppendixRow>,
+    val beforeAfter: BeforeAfter?,
     val footer: String,
     /** True if no place had a usable comparison at all. */
     val empty: Boolean,
@@ -108,6 +119,7 @@ object ReportModel {
             methodLines = method(input, rows, tier),
             mandatory = mandatory,
             appendix = rows.map(::appendixRow),
+            beforeAfter = input.change?.let(::beforeAfter),
             footer = "erstellt am ${date(input.createdAt)} · Lärmwerk ${input.appVersion}",
             empty = !withComparison,
         )
@@ -164,6 +176,35 @@ object ReportModel {
             delta = c?.let { deltaText(it.deltaL, it.bound) } ?: "–",
             spread = "±${format1(row.stdDev)} dB",
             flags = flags,
+        )
+    }
+
+    private fun beforeAfter(c: ReportChange): BeforeAfter? {
+        fun key(r: CompareRow) = r.placeName to r.level
+        val before = c.before.filter { it.comparison != null }.associateBy(::key)
+        val after = c.after.filter { it.comparison != null }.associateBy(::key)
+        val lines = (before.keys + after.keys)
+            .sortedWith(compareBy({ it.first }, { it.second.ordinal }))
+            .map { k ->
+                val b = before[k]?.comparison
+                val a = after[k]?.comparison
+                BeforeAfterLine(
+                    place = k.first,
+                    level = levelLabel.getValue(k.second),
+                    before = b?.let { deltaText(it.deltaL, it.bound) } ?: "–",
+                    after = a?.let { deltaText(it.deltaL, it.bound) } ?: "–",
+                    change = if (b != null && a != null && b.bound == Bound.EXACT && a.bound == Bound.EXACT) {
+                        deltaText(a.deltaL - b.deltaL, Bound.EXACT)
+                    } else {
+                        "–"
+                    },
+                )
+            }
+        if (lines.isEmpty()) return null
+        return BeforeAfter(
+            heading = "Vorher / nachher: ${c.text} (${date(c.at)})",
+            lines = lines,
+            note = "Verglichen wird die Differenz gegenüber „Aus“ vor und nach der Änderung; dafür muss „Aus“ in beiden Zeiträumen gemessen sein.",
         )
     }
 
@@ -226,6 +267,7 @@ object ReportModel {
         }
         addAll(r.methodLines); addAll(r.mandatory)
         r.appendix.forEach { a -> add("${a.place} ${a.level} ${a.delta} ${a.spread} ${a.flags}") }
+        r.beforeAfter?.let { ba -> add(ba.heading); ba.lines.forEach { add("${it.place} ${it.level} ${it.before} ${it.after} ${it.change}") }; add(ba.note) }
         add(r.footer)
     }.joinToString("\n")
 }

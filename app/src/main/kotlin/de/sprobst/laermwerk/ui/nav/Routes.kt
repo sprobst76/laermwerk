@@ -18,6 +18,7 @@ import kotlinx.serialization.Serializable
 @Serializable object SettingsRoute
 @Serializable object HelpRoute
 @Serializable object ReportRoute
+@Serializable object ChangesRoute
 
 /** Debug entry (adb intent extras), see MainActivity. */
 @Serializable data class DiagnosticsRoute(val source: String? = null, val autoStart: Boolean = false)

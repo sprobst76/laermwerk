@@ -368,11 +368,17 @@
     <string name="report_empty">Für einen Bericht fehlen Messungen: je Ort mindestens „Aus“ und eine weitere Stufe.</string>
     <string name="report_name_label">Bezeichnung im Bericht (wird nicht gespeichert)</string>
     <string name="report_tier">Aussagestufe %1$s</string>
-    <string name="report_privacy">Ortsnamen erscheinen im Bericht. Notizen und Positionstexte nicht.</string>
+    <string name="report_privacy">Ortsnamen und der Text einer Änderung erscheinen im Bericht. Notizen und Positionstexte nicht.</string>
     <string name="report_page_desc">Berichtsseite %1$d von %2$d</string>
     <string name="report_preview_failed">Die Vorschau konnte nicht erzeugt werden. Speichern ist trotzdem möglich.</string>
     <string name="report_save">Bericht als PDF in Downloads speichern</string>
     <string name="report_saved">Bericht gespeichert: %1$s in %2$s</string>
     <string name="report_failed">Bericht konnte nicht gespeichert werden.</string>
     <string name="home_report">Bericht</string>
+    <string name="changes_title">Änderungen</string>
+    <string name="changes_hint">Trage hier ein, wann du etwas an der Anlage geändert hast. Der Bericht vergleicht dann die Zeit davor mit der Zeit danach.</string>
+    <string name="changes_label">Was wurde geändert? (z. B. „Schalldämpfer eingebaut“)</string>
+    <string name="changes_add">Änderung jetzt eintragen</string>
+    <string name="changes_empty">Noch keine Änderung eingetragen.</string>
+    <string name="home_changes">Änderungen</string>
 </resources>

@@ -152,4 +152,52 @@ class ReportModelTest {
         assertTrue(sentence, sentence.contains("unterscheidet sich nicht von „Aus“"))
         assertFalse(sentence, sentence.contains("liegt ±0"))
     }
+
+    private fun changeOf(before: List<CompareRow>, after: List<CompareRow>) =
+        ReportChange(at = 1_765_950_000_000, text = "Schalldämpfer eingebaut", before = before, after = after)
+
+    @Test
+    fun beforeAfterShowsBothDeltasAndTheirDifference() {
+        val before = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.NORMAL, comparison = cmp(8.0)))
+        val after = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.NORMAL, comparison = cmp(4.0)))
+        val ba = ReportModel.build(input(basic).copy(change = changeOf(before, after))).beforeAfter!!
+        val line = ba.lines.single()
+        assertEquals("+8 dB", line.before)
+        assertEquals("+4 dB", line.after)
+        assertEquals("−4 dB", line.change)
+        assertTrue(ba.heading.contains("Schalldämpfer eingebaut"))
+        assertTrue(ba.note.contains("Aus"))
+    }
+
+    @Test
+    fun beforeAfterWithOneSidedLevelShowsDashAndNoChange() {
+        val before = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.NORMAL, comparison = cmp(8.0)))
+        val after = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.PARTY, comparison = cmp(9.0)))
+        val lines = ReportModel.build(input(basic).copy(change = changeOf(before, after))).beforeAfter!!.lines
+        val normal = lines.single { it.level == "Normal" }
+        assertEquals("–", normal.after)
+        assertEquals("–", normal.change)
+    }
+
+    @Test
+    fun boundedDeltasGetNoInventedDifference() {
+        val before = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.NORMAL, comparison = cmp(8.0, Bound.AT_MOST)))
+        val after = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.NORMAL, comparison = cmp(4.0)))
+        val line = ReportModel.build(input(basic).copy(change = changeOf(before, after))).beforeAfter!!.lines.single()
+        assertEquals("höchstens +8 dB", line.before)
+        assertEquals("–", line.change)
+    }
+
+    @Test
+    fun noChangeMeansNoSectionAndForbiddenWordsStayOutWithOne() {
+        assertNull(ReportModel.build(input(basic)).beforeAfter)
+        val before = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.NORMAL, comparison = cmp(8.0)))
+        val after = listOf(row(level = NoiseLevel.OFF), row(level = NoiseLevel.NORMAL, comparison = cmp(4.0)))
+        val r = ReportModel.build(input(basic).copy(change = changeOf(before, after)))
+        // the change text is the user's own words and is excluded; the generated wording must stay clean
+        val text = ReportModel.allText(r).replace(ReportModel.DISCLAIMER, "").replace("Schalldämpfer eingebaut", "")
+        for (w in listOf("Nachweis", "Gutachten", "normgerecht", "mangelhaft", "überschreitet", "dBFS")) {
+            assertFalse("found \"$w\"", text.contains(w, ignoreCase = true))
+        }
+    }
 }

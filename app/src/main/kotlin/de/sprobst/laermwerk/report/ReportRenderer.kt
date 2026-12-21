@@ -90,6 +90,15 @@ object ReportRenderer {
             }
         }
 
+        r.beforeAfter?.let { ba ->
+            add("Vorher / nachher", 14f, true, gap = 16f)
+            add(ba.heading.removePrefix("Vorher / nachher: "), 11f, true, gap = 4f)
+            ba.lines.forEach {
+                add("${it.place} · ${it.level}: vorher ${it.before} · nachher ${it.after} · Änderung ${it.change}", 10.5f, indent = 12f, gap = 2f)
+            }
+            add(ba.note, 9.5f, gap = 4f)
+        }
+
         add("Methode und Grenzen", 14f, true, gap = 16f)
         r.methodLines.forEach { add("• $it", 10.5f, indent = 6f, gap = 3f) }
         r.mandatory.forEach { add(it, 10.5f, true, WARN, gap = 8f) }
