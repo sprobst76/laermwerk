@@ -156,3 +156,11 @@ Only the framework state and formats are established, not the signal path behavi
 - Installation per Sichern, Deinstallieren, Installieren, Zurueckspielen; SHA-256 geprueft, `versionName` 0.4.1, Daten erhalten.
 - Mehr > Bericht zeigt die gerenderte PDF-Seite (Screenshot geprueft): Satz „unterscheidet sich nicht von Aus“, Methode, Pflichtsaetze, Anhang, Fusszeile „Seite 1 von 1“.
 - Nicht geprueft: mehrseitige Vorschau am Geraet (Seitenaufteilung nur per JVM-Test), Speichern aus v0.4.1 (Speichern wurde mit v0.4.0 geprueft), Teilen.
+
+## v0.5.0 (K3b: Aenderungen, Vorher/nachher) auf dem Defy, 2026-12-21
+
+- Defy per WLAN-ADB `192.168.0.122:5555`; Backup 330 KB mit DB geprueft, SHA-256 geprueft, Daten nach der Neuinstallation erhalten.
+- Mehr > Aenderungen: Eintrag „Schalldaempfer_eingebaut“ (adb input text ersetzt Leerzeichen durch Unterstriche) gespeichert, Feld wird geleert, Eintrag steht mit Datum in der Liste.
+- Nach 17:04 zwei Messungen (Aus und Normal, je 30 s) gefahren und gespeichert. Bericht zeigt den Abschnitt „Vorher / nachher“ („vorher ±0 dB, nachher −18 dB, Aenderung −18 dB“), im gespeicherten PDF per `pdftotext` bestaetigt (1 Seite A4).
+- Die Zahlen sind Testunsinn: Die „Normal“-Messung war nur Raumrauschen und leiser als die „Aus“-Messung (Streuung der Aus-Gruppe ±9,8 dB, weil meine Testmessungen verschieden laut waren). Der Bericht nennt das trotzdem „nicht wahrnehmbar“; siehe CLAUDE.md (negative ΔL).
+- Nicht geprueft: Aenderung ohne Messungen auf einer Seite (nur per Modelltest), mehrere Aenderungen, Loeschen/Bearbeiten (gibt es nicht).
